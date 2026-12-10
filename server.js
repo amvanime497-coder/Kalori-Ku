@@ -5,7 +5,7 @@ const path = require('node:path');
 const http = require('node:http');
 
 const ROOT = __dirname;
-const HTML_FILE = path.join(ROOT, 'KaloriKu – Pelacak Kalori & Olahraga.html');
+const HTML_FILE = path.join(ROOT, 'index.html');
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_CHARS = 4 * 1024 * 1024;
 
@@ -26,7 +26,7 @@ function loadEnvFile() {
 }
 
 loadEnvFile();
-const MODEL = process.env.OPENAI_MODEL || 'gpt-4.1-mini';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 
 function sendJson(res, status, value) {
   res.writeHead(status, {
@@ -96,20 +96,25 @@ function cleanItems(result) {
 }
 
 async function analyze(body) {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    throw Object.assign(new Error('Layanan Scan belum dikonfigurasi. Pengelola aplikasi perlu menambahkan OPENAI_API_KEY.'), { status: 503 });
+    throw Object.assign(new Error('Layanan Scan Gemini belum dikonfigurasi. Pengelola aplikasi perlu menambahkan GEMINI_API_KEY.'), { status: 503 });
   }
   const hint = typeof body.hint === 'string' ? body.hint.trim().slice(0, 200) : '';
   const image = typeof body.image === 'string' ? body.image : '';
-  if (image && (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(image) || image.length > MAX_IMAGE_CHARS)) {
-    throw Object.assign(new Error('Format foto tidak didukung atau ukurannya terlalu besar. Pilih foto JPG, PNG, atau WebP yang lebih kecil.'), { status: 400 });
+  let imagePart = null;
+  if (image) {
+    const match = image.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/i);
+    if (!match || image.length > MAX_IMAGE_CHARS) {
+      throw Object.assign(new Error('Format foto tidak didukung atau ukurannya terlalu besar. Pilih foto JPG, PNG, atau WebP yang lebih kecil.'), { status: 400 });
+    }
+    imagePart = { inlineData: { mimeType: match[1].toLowerCase(), data: match[2] } };
   }
   if (!image && !hint) {
     throw Object.assign(new Error('Pilih foto atau tulis keterangan makanan terlebih dahulu.'), { status: 400 });
   }
   if (image && body.consent !== true) {
-    throw Object.assign(new Error('Persetujuan pengiriman foto ke OpenAI diperlukan sebelum analisis.'), { status: 400 });
+    throw Object.assign(new Error('Persetujuan pengiriman foto ke Google Gemini diperlukan sebelum analisis.'), { status: 400 });
   }
 
   const prompt = [
@@ -120,39 +125,45 @@ async function analyze(body) {
     hint ? `Keterangan tambahan dari pengguna (hanya konteks identifikasi): ${hint}` : '',
     'Kembalikan JSON dengan bentuk {"items":[{"name":"nama item","description":"isi yang terlihat","type":"food atau drink","portion":"porsi perkiraan","kcal":0,"p":0,"c":0,"f":0}],"note":"catatan singkat"}. Gunakan type food atau drink; p, c, f dalam gram.'
   ].filter(Boolean).join('\n');
-  const content = [{ type: 'input_text', text: prompt }];
-  if (image) content.push({ type: 'input_image', image_url: image, detail: 'auto' });
+  const parts = [{ text: prompt }];
+  if (imagePart) parts.push(imagePart);
 
-  const response = await fetch('https://api.openai.com/v1/responses', {
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      'x-goog-api-key': apiKey,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: MODEL,
-      input: [{ role: 'user', content }],
-      text: { format: { type: 'json_object' } }
+      contents: [{ role: 'user', parts }],
+      generationConfig: { responseMimeType: 'application/json' }
     }),
     signal: AbortSignal.timeout(60000)
   });
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    console.error(`OpenAI request failed with status ${response.status}.`);
-    const message = response.status === 401 || response.status === 403
-      ? 'OpenAI menolak API key. Periksa OPENAI_API_KEY di file .env.'
+    const apiError = data && data.error;
+    const apiStatus = apiError && apiError.status;
+    const apiMessage = apiError && typeof apiError.message === 'string' ? apiError.message : '';
+    console.error(`Gemini request failed with status ${response.status}${apiStatus ? ` (${apiStatus})` : ''}.`);
+    const message = response.status === 401 || response.status === 403 || /API key not valid|API_KEY_INVALID/i.test(apiMessage)
+      ? 'Google Gemini menolak API key. Pastikan GEMINI_API_KEY berasal dari Google AI Studio dan aktif.'
       : response.status === 429
-        ? 'Batas penggunaan OpenAI tercapai. Tunggu sebentar lalu coba lagi.'
-        : 'Layanan OpenAI gagal menganalisis foto. Coba lagi nanti.';
-    throw Object.assign(new Error(message), { status: 502 });
+        ? 'Kuota atau batas permintaan Gemini tercapai. Cek penggunaan di Google AI Studio dan coba lagi setelah kuota tersedia.'
+        : response.status === 404
+          ? 'Model Gemini tidak ditemukan. Periksa nilai GEMINI_MODEL.'
+          : response.status === 400
+            ? 'Permintaan Gemini tidak diterima. Pastikan API key dan model Gemini sudah benar.'
+            : 'Layanan Google Gemini gagal menganalisis foto. Coba lagi nanti.';
+    throw Object.assign(new Error(message), { status: response.status === 429 ? 429 : 502 });
   }
-  const text = Array.isArray(data && data.output)
-    ? data.output.flatMap(item => Array.isArray(item.content) ? item.content : [])
-      .filter(item => item.type === 'output_text')
-      .map(item => item.text || '')
+  const text = Array.isArray(data && data.candidates)
+    ? data.candidates.flatMap(candidate => Array.isArray(candidate.content && candidate.content.parts) ? candidate.content.parts : [])
+      .filter(part => typeof part.text === 'string')
+      .map(part => part.text)
       .join('\n')
     : '';
-  if (!text) throw new Error('OpenAI tidak mengembalikan hasil analisis. Coba foto lagi.');
+  if (!text) throw new Error('Google Gemini tidak mengembalikan hasil analisis. Coba foto lagi.');
   let result;
   try {
     result = JSON.parse(text);
@@ -166,7 +177,7 @@ function createServer() {
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if (req.method === 'GET' && url.pathname === '/api/health') {
-      return sendJson(res, 200, { configured: Boolean(process.env.OPENAI_API_KEY) });
+      return sendJson(res, 200, { configured: Boolean(process.env.GEMINI_API_KEY) });
     }
     if (req.method === 'POST' && url.pathname === '/api/analyze') {
       if (!req.headers['content-type'] || !req.headers['content-type'].includes('application/json')) {
