@@ -1,0 +1,13 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/KaloriKu%20%E2%80%93%20Pelacak%20Kalori%20%26%20Olahraga.html"
+    }
+  ],
+  "functions": {
+    "api/analyze.js": {
+      "maxDuration": 60
+    }
+  }
+}

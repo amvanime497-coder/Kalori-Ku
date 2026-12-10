@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KaloriKu – Pelacak Kalori & Olahraga</title>
+<meta name="claude:search" content="Aplikasi pelacak kalori harian berbahasa Indonesia. Scan foto makanan untuk menebak kalori, rekap mingguan, grafik berat badan, peringatan gula dan lemak berlebih, catat 600 makanan dan minuman dari nasi padang, jus, kopi, teh, sampai makanan unik, simpan atau hapus hasil scan, olahraga kardio dan angkat beban (set, repetisi, beban), lihat sisa kalori, makro, dan riwayat 7 hari. Mirip MyFitnessPal atau aplikasi diet. Tampilan biru dengan aksen kuning dan hijau, mendukung mode gelap.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#EEF2F7;--card:#fff;--ink:#14213D;--mut:#5B6B85;--line:#D9E1EC;--pri:#2748D8;--onpri:#fff;--food:#E8962A;--ex:#139A74;--bad:#D33F49;--soft:#E6ECF8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1626;--card:#18223A;--ink:#EAF0FA;--mut:#9AA9C4;--line:#2A3858;--pri:#8AA2FF;--onpri:#0F1626;--soft:#222F4E;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1626;--card:#18223A;--ink:#EAF0FA;--mut:#9AA9C4;--line:#2A3858;--pri:#8AA2FF;--onpri:#0F1626;--soft:#222F4E;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;padding-bottom:84px}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.15}
+h2{font-size:1.5rem;margin-bottom:12px}h3{font-size:1.05rem;margin-bottom:8px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.logo{font:800 1.5rem "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.logo b{color:var(--food)}
+.datebar{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.datebar button,.ib{border:0;background:none;border-radius:999px;min-width:38px;height:38px;font-size:1.1rem}
+.datebar button:hover,.ib:hover{background:var(--soft)}
+.datebar span{min-width:112px;text-align:center;font-weight:600;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.grid2{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.btn{border:0;background:var(--pri);color:var(--onpri);border-radius:12px;padding:11px 16px;font-weight:600}
+.btn.alt{background:var(--soft);color:var(--ink)}.btn.food{background:var(--food);color:#1d1203}.btn.ex{background:var(--ex);color:#fff}
+.btn.sm{padding:6px 12px;border-radius:10px;font-size:.9rem}.btn.bad{background:var(--bad);color:#fff}
+.btn:active{transform:translateY(1px)}
+.mut{color:var(--mut);font-size:.9rem}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:10px}
+input,select{width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:.9rem}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .n{flex:1;min-width:0}.item .n b{display:block;overflow-wrap:anywhere}
+.kc{font-weight:700;white-space:nowrap}
+.hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ring{width:150px;height:150px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring strong{font:800 1.9rem "Bricolage Grotesque",sans-serif;line-height:1}
+.stats{flex:1;min-width:180px;display:grid;gap:8px}
+.stats div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .5s}
+.tabs{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:14px}
+.tabs button{flex:1;border:0;background:none;padding:9px;border-radius:10px;font-weight:600}
+.tabs button.on{background:var(--card);box-shadow:0 1px 3px rgba(20,33,61,.18)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;border:0;background:none;display:grid;justify-items:center;gap:0;padding:6px 2px;border-radius:12px;color:var(--mut);font-size:.75rem;font-weight:600}
+nav button span{font-size:1.35rem}
+nav button.on{color:var(--pri);background:var(--soft)}
+.scene{animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:8px}
+.chart button{flex:1;border:0;background:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:.78rem;color:var(--mut)}
+.chart .cols{display:flex;gap:3px;align-items:flex-end;flex:1;width:100%;justify-content:center}
+.chart .cols i{width:42%;max-width:22px;border-radius:6px 6px 2px 2px;min-height:3px}
+.sheet{position:fixed;inset:0;background:rgba(10,16,30,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet[hidden]{display:none}
+.sheet>div{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto;animation:in .2s ease}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;z-index:30;font-weight:600;font-size:.9rem}
+.toast[hidden]{display:none}
+.tag{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--mut)}
+.vh{position:absolute;opacity:0;width:1px;height:1px}
+.up{position:relative;text-align:center;margin:0;display:block}
+.up:focus-within{outline:3px solid var(--pri);outline-offset:2px}
+.prev{display:block;max-width:100%;max-height:300px;border-radius:14px;margin-top:12px}
+.camera-view{width:100%;aspect-ratio:4/3;max-height:440px;margin:12px 0;border-radius:14px;overflow:hidden;background:#101827;display:grid;place-items:center}
+.camera-view video,.camera-view img{width:100%;height:100%;object-fit:cover}
+.camera-view .mut{padding:18px;text-align:center}
+.scan-result{padding:14px 0;border-top:1px solid var(--line)}
+.scan-result:first-of-type{border-top:0}
+.scan-result h4{margin:0 0 4px;font-size:1.05rem}
+.scan-desc{margin:6px 0;color:var(--mut);font-size:.9rem}
+.scan-kcal{font-weight:800;font-size:1.15rem;color:var(--food);white-space:nowrap}
+.scan-actions{display:flex;gap:8px;align-items:center;margin-top:10px}
+.scan-actions .btn{min-width:46px}
+.consent{display:flex;align-items:flex-start;gap:8px;margin:12px 0;font-weight:400}
+.consent input{width:auto;flex:none;margin:5px 0 0}
+.btn:disabled{opacity:.6;cursor:wait}
+@media (min-width:900px){body{padding-bottom:0;padding-left:96px}nav{top:0;right:auto;bottom:auto;width:84px;flex-direction:column;justify-content:flex-start;gap:6px;padding-top:20px;border-top:0;border-right:1px solid var(--line)}.sheet{align-items:center}.sheet>div{border-radius:22px}.toast{bottom:28px}}
+.al{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--pri)}
+.al.warn{border-left-color:var(--bad)}.al.info{border-left-color:var(--food)}
+.al .t{flex:1;min-width:0}.al .t b{display:block}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.sg div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.85rem;color:var(--mut)}
+.sg b{display:block;font-weight:800;font-size:1.25rem;color:var(--ink)}
+.chart{overflow-x:auto}.chart button{min-width:26px}
+.foot{margin:28px 0 8px;text-align:center;color:var(--mut);font-size:.85rem}
+.tips{margin:8px 0 0;padding-left:20px}.tips li{margin-bottom:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.auth-view{padding-bottom:0}
+.auth-shell{position:relative;isolation:isolate;overflow:hidden;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:32px 18px;background:radial-gradient(ellipse at 18% 18%,#1d2b52 0,transparent 42%),radial-gradient(ellipse at 85% 78%,#26224f 0,transparent 38%),#0b1020;color:#f4f6ff}
+.auth-shell:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.65;background-image:radial-gradient(1px 1px at 12% 18%,#fff 99%,transparent),radial-gradient(2px 2px at 74% 14%,#dce4ff 99%,transparent),radial-gradient(1px 1px at 38% 72%,#fff 99%,transparent),radial-gradient(1px 1px at 88% 55%,#fff 99%,transparent),radial-gradient(2px 2px at 23% 88%,#dce4ff 99%,transparent),radial-gradient(1px 1px at 61% 42%,#fff 99%,transparent);background-size:380px 320px,470px 390px,330px 410px,510px 430px,420px 360px,560px 490px}
+.auth-space{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.auth-orbit{position:absolute;border:1px solid rgba(177,196,255,.15);border-radius:50%}
+.auth-orbit i{position:absolute;display:block;width:52px;height:52px;top:66%;left:75%;border-radius:50%;background:radial-gradient(circle at 30% 28%,#e0c4ff,#9569dc 48%,#5940a4 78%);box-shadow:0 0 42px rgba(153,112,255,.48)}
+.auth-orbit.one{width:440px;height:440px;left:-190px;top:-170px;animation:orbit-one 32s linear infinite}
+.auth-orbit.two{width:570px;height:570px;right:-340px;bottom:-300px;animation:orbit-two 43s linear infinite reverse}
+.auth-orbit.two i{width:72px;height:72px;top:10%;left:55%;background:radial-gradient(circle at 32% 28%,#d4f4ff,#5a9ee8 52%,#3553a2 82%);box-shadow:0 0 48px rgba(83,156,255,.42)}
+.auth-orbit.three{width:250px;height:250px;right:5%;top:-115px;animation:orbit-three 55s linear infinite}
+.auth-orbit.three i{width:24px;height:24px;top:60%;left:3%;background:radial-gradient(circle at 30% 25%,#fff1c7,#e99c54 65%,#a95a43);box-shadow:0 0 26px rgba(255,184,102,.4)}
+@keyframes orbit-one{from{transform:rotate(-25deg)}to{transform:rotate(335deg)}}
+@keyframes orbit-two{from{transform:rotate(18deg)}to{transform:rotate(378deg)}}
+@keyframes orbit-three{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.auth-card{position:relative;width:100%;max-width:430px;background:rgba(22,31,54,.82);border:1px solid rgba(190,205,255,.16);border-radius:24px;padding:28px;backdrop-filter:blur(18px);box-shadow:0 24px 90px rgba(0,0,0,.42)}
+.auth-card .logo{margin-bottom:10px;font-size:1.65rem}.auth-card h2{color:#f4f6ff;margin-bottom:8px}.auth-card .btn{width:100%;margin-top:8px}
+.auth-card .mut{color:#aab8d5}.auth-card label{color:#e4e9f7}
+.auth-card input,.auth-card select{background:rgba(9,15,30,.78);border-color:rgba(177,196,255,.2);color:#f4f6ff}
+.auth-card input::placeholder{color:#7f8eab}
+.auth-card .btn.alt{background:rgba(117,143,205,.18);color:#e8edff}
+.auth-error{color:#ff929a;min-height:1.2em;margin:5px 0;font-size:.9rem}
+.auth-note{margin:14px 0 0;text-align:center;color:#97a7c7;font-size:.8rem}
+.auth-credit{position:absolute;left:0;right:0;bottom:18px;text-align:center;color:rgba(206,216,240,.66);font-size:.82rem}
+.auth-credit b{color:#f3f5ff}
+[data-auth-mode]{color:#e4eaff}
+[data-auth-mode]:hover{border-color:rgba(190,205,255,.45)}
+[data-auth-mode="register"]{color:#fff}
+[data-auth-mode="register"].chip{background:rgba(117,143,205,.18);border-color:rgba(177,196,255,.2)}
+.auth-links{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;text-align:center;margin-top:12px}
+.auth-import{position:relative;display:inline-flex;align-items:center;margin:0;color:#e4eaff!important}
+.auth-import:focus-within{outline:3px solid var(--pri);outline-offset:2px}
+@media(max-width:480px){.auth-shell{padding:22px 14px 64px}.auth-card{padding:22px 18px;border-radius:20px}.auth-credit{bottom:16px}}
+@media(prefers-reduced-motion:reduce){
+  .auth-orbit.one{animation:orbit-one 90s linear infinite!important}
+  .auth-orbit.two{animation:orbit-two 110s linear infinite reverse!important}
+  .auth-orbit.three{animation:orbit-three 130s linear infinite!important}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="auth" class="auth-shell"></main>
+<nav id="nav" aria-label="Menu utama" hidden></nav>
+<div class="wrap" id="appShell" hidden>
+  <header class="top">
+    <div class="logo">Kalori<b>Ku</b></div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <div class="datebar"><button data-a="prev" aria-label="Hari sebelumnya">‹</button><span id="dlabel"></span><button data-a="next" aria-label="Hari berikutnya">›</button></div>
+      <button class="ib" data-a="theme" aria-label="Ganti tema">◐</button>
+      <button class="btn alt sm" data-a="logout">Keluar</button>
+    </div>
+  </header>
+  <div id='alerts' aria-live='polite'></div>
+  <main>
+    <section class="scene" id="s-beranda"></section>
+    <section class="scene" id="s-makan" hidden></section>
+    <section class="scene" id="s-scan" hidden></section>
+    <section class="scene" id="s-olahraga" hidden></section>
+    <section class="scene" id="s-riwayat" hidden></section>
+    <section class="scene" id="s-profil" hidden></section>
+  </main>
+  <footer class='foot'>Developed by <b>Ahmad Padilah</b></footer>
+</div>
+<div class="sheet" id="sheet" hidden><div id="sheetbox"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1=n=>Math.round(n*10)/10,r0=Math.round;
+/* ---------- Data ---------- */
+// [nama, kategori, takaran, kkal, protein, karbo, lemak]
+const FOODS=[
+['Nasi putih','Karbo','1 piring (150 g)',195,3.6,42,.4],['Nasi merah','Karbo','1 piring (150 g)',185,4,38,1.5],
+['Bubur ayam','Karbo','1 mangkuk',320,12,48,8],['Mie instan goreng','Karbo','1 bungkus',380,8,54,15],
+['Roti tawar','Karbo','2 lembar',150,5,28,2],['Oatmeal','Karbo','1 mangkuk',150,5,27,3],
+['Kentang rebus','Karbo','1 buah sedang',130,3,30,.2],['Ubi rebus','Karbo','100 g',86,1.6,20,.1],
+['Ayam goreng (paha)','Lauk & hidangan','1 potong',260,18,8,17],['Dada ayam panggang','Lauk & hidangan','100 g',165,31,0,3.6],
+['Telur rebus','Lauk & hidangan','1 butir',77,6,.6,5],['Telur dadar','Lauk & hidangan','1 butir',110,7,1,8],
+['Tempe goreng','Lauk & hidangan','2 potong',150,8,9,9],['Tahu goreng','Lauk & hidangan','2 potong',110,7,3,8],
+['Ikan bakar','Lauk & hidangan','100 g',140,24,0,5],['Lele goreng','Lauk & hidangan','1 ekor',240,18,4,17],
+['Rendang','Lauk & hidangan','1 potong',195,15,5,13],['Sate ayam','Lauk & hidangan','10 tusuk + bumbu',330,28,12,18],
+['Soto ayam','Lauk & hidangan','1 mangkuk',312,20,28,12],['Gado-gado','Lauk & hidangan','1 porsi',295,11,28,17],
+['Nasi goreng','Lauk & hidangan','1 piring',400,10,55,16],['Mie ayam','Lauk & hidangan','1 mangkuk',450,16,60,16],
+['Bakso','Lauk & hidangan','1 mangkuk',360,18,40,14],['Capcay','Lauk & hidangan','1 porsi',150,8,12,8],
+['Sayur bayam','Lauk & hidangan','1 mangkuk',40,3,6,1],
+['Pisang','Buah','1 buah',105,1.3,27,.4],['Apel','Buah','1 buah',95,.5,25,.3],['Jeruk','Buah','1 buah',62,1.2,15,.2],
+['Pepaya','Buah','1 potong',60,.7,15,.2],['Semangka','Buah','1 potong besar',85,1.7,21,.4],['Alpukat','Buah','½ buah',160,2,9,15],
+['Gorengan (bakwan)','Camilan','1 buah',130,2,14,8],['Pisang goreng','Camilan','1 buah',150,1,25,6],
+['Keripik kentang','Camilan','1 bungkus kecil',150,2,15,10],['Biskuit','Camilan','3 keping',100,1.5,15,4],
+['Cokelat batang','Camilan','1 batang (45 g)',240,3,26,14],['Kacang almond','Camilan','30 g',175,6,6,15],['Yoghurt plain','Camilan','1 cup',100,6,8,4],
+['Teh manis','Minuman','1 gelas',70,0,18,0],['Kopi hitam','Minuman','1 cangkir',5,.3,0,0],['Kopi susu gula aren','Minuman','1 gelas',150,2,22,6],
+['Susu full cream','Minuman','1 gelas',150,8,12,8],['Jus jeruk','Minuman','1 gelas',110,2,26,.5],['Boba milk tea','Minuman','1 cup',350,3,60,10],
+['Minuman soda','Minuman','1 kaleng',140,0,39,0],['Air putih','Minuman','1 gelas',0,0,0,0]
+];
+FOODS.forEach(f=>{if(f[1]==='Karbo')f[1]='Nasi & karbo'});
+// Format: nama|takaran|kkal|protein|karbo|lemak ; dipisah titik koma
+const D={
+'Nasi & karbo':`Nasi kuning|1 piring|280|5|50|6;Nasi uduk|1 piring|330|6|50|11;Nasi liwet|1 piring|300|5|48|9;Nasi goreng kampung|1 piring|380|9|52|14;Nasi goreng ayam|1 piring|420|14|55|16;Nasi goreng seafood|1 piring|430|18|52|16;Nasi goreng gila|1 piring|520|20|55|24;Nasi bakar ayam|1 bungkus|420|20|50|14;Nasi timbel komplit|1 porsi|550|22|65|20;Nasi pecel|1 porsi|420|14|60|14;Nasi gudeg komplit|1 porsi|520|20|65|20;Nasi campur Bali|1 porsi|550|25|60|22;Nasi jinggo|1 bungkus|260|8|35|10;Nasi megono|1 porsi|330|7|50|10;Nasi tutug oncom|1 piring|360|9|58|10;Nasi kebuli|1 piring|520|22|65|18;Nasi briyani|1 piring|500|20|65|16;Nasi gandul|1 porsi|450|18|55|16;Nasi lemak|1 bungkus|480|12|62|20;Nasi padang komplit (rendang)|1 porsi|750|30|85|32;Nasi padang ayam pop|1 porsi|650|30|85|22;Nasi padang ikan|1 porsi|620|28|85|18;Nasi rames|1 porsi|520|18|70|18;Nasi kucing|1 bungkus|130|4|22|3;Nasi tim ayam|1 mangkuk|300|14|45|7;Lontong sayur|1 porsi|380|10|55|12;Lontong|2 potong|120|2.5|26|.3;Ketupat|1 buah|160|3|35|.4;Ketan putih kukus|100 g|170|3|36|.5;Lemper|1 buah|110|3|20|2;Arem-arem|1 buah|160|4|28|3;Bubur kacang hijau|1 mangkuk|250|8|45|4;Bubur manado (tinutuan)|1 mangkuk|200|5|40|3;Papeda|1 mangkuk|140|.5|34|.1;Singkong rebus|100 g|150|1|36|.3;Jagung rebus|1 tongkol|130|5|29|2;Tiwul|1 porsi|180|1|43|.3`,
+'Ayam & bebek':`Ayam balado|1 potong|280|20|8|18;Ayam rica-rica|1 potong|290|22|6|19;Ayam kecap|1 potong|270|20|12|15;Ayam bakar kecap|1 potong|250|22|9|13;Ayam bakar taliwang|1 potong|280|24|5|18;Ayam geprek|1 porsi|520|28|35|28;Ayam penyet|1 porsi|450|28|10|30;Ayam sambal ijo|1 potong|280|22|7|18;Ayam sambal matah|1 potong|270|22|5|17;Ayam sambal terasi|1 potong|270|22|6|17;Ayam woku|1 potong|260|22|5|16;Ayam betutu|1 porsi|380|30|6|26;Ayam goreng kremes|1 potong|330|20|14|22;Ayam goreng lengkuas|1 potong|280|20|8|18;Ayam kalasan|1 potong|290|21|10|18;Ayam pop|1 potong|250|20|5|16;Ayam opor|1 potong|320|22|6|23;Ayam gulai|1 potong|310|22|7|21;Ayam suwir|50 g|110|12|2|6;Ayam mentega|1 porsi|330|22|14|20;Ayam asam manis|1 porsi|340|20|28|16;Ayam lada hitam|1 porsi|300|24|8|19;Ayam cabe garam|1 porsi|320|22|10|21;Ayam goreng tepung (fried chicken)|1 potong|300|18|12|20;Ayam tangkap Aceh|1 porsi|350|22|12|24;Ayam bumbu rujak|1 potong|280|22|8|17;Ayam panggang Padang|1 potong|260|22|5|16;Bebek goreng|1 potong|380|22|6|30;Bebek bakar|1 potong|350|22|5|27;Bebek betutu|1 porsi|420|28|6|30;Bebek Madura|1 porsi|400|24|10|28;Ati ampela goreng|2 buah|150|14|3|9;Ceker ayam|3 buah|140|12|2|9;Sate usus|3 tusuk|120|6|4|9;Burung dara goreng|1 ekor|330|24|3|25;Puyuh goreng|2 ekor|280|22|2|20;Sate telur puyuh|3 tusuk|100|7|1|8`,
+'Daging & jeroan':`Semur daging|1 porsi|280|22|12|16;Empal gepuk|2 potong|260|22|12|14;Dendeng balado|2 potong|300|22|10|20;Dendeng batokok|2 potong|290|24|6|19;Gulai kambing|1 porsi|380|24|6|29;Gulai kikil|1 porsi|300|16|6|23;Gulai tunjang|1 porsi|340|18|6|27;Gulai otak|1 porsi|260|10|6|22;Gulai cincang|1 porsi|320|20|8|23;Sate kambing|10 tusuk|380|34|6|24;Sate maranggi|10 tusuk|360|32|8|22;Sate padang|1 porsi|420|24|30|22;Sate lilit|3 tusuk|180|14|6|11;Sate taichan|10 tusuk|250|36|2|10;Sate kikil|3 tusuk|150|8|3|11;Sate kulit|5 tusuk|250|8|6|22;Sate buntel|2 tusuk|280|18|6|20;Tongseng kambing|1 mangkuk|420|26|18|28;Tengkleng|1 mangkuk|380|22|8|28;Iga bakar|1 porsi|520|36|14|35;Konro bakar|1 porsi|480|34|10|32;Babi guling|100 g|330|20|1|27;Babi panggang karo|100 g|320|22|2|25;Saksang|1 porsi|420|24|8|32;Lawar babi|1 porsi|280|14|10|22;Bistik jawa|1 porsi|380|26|22|20;Sapi lada hitam|1 porsi|320|26|10|19;Abon sapi|2 sdm (20 g)|95|8|7|4;Kornet sapi|50 g|130|8|2|10;Sosis ayam|1 buah|120|5|3|9;Nugget ayam|4 buah|260|12|16|16;Paru goreng|3 potong|180|12|8|11;Babat gongso|1 porsi|280|20|8|18`,
+'Seafood & ikan':`Ikan goreng|1 ekor sedang|240|22|4|15;Pepes ikan|1 bungkus|170|20|4|8;Ikan asam padeh|1 porsi|200|22|6|9;Ikan woku|1 porsi|220|22|5|12;Ikan kuah kuning|1 porsi|230|22|6|13;Ikan balado|1 porsi|260|22|8|16;Ikan asin goreng|1 potong|90|12|0|4;Ikan teri goreng|2 sdm|90|12|1|4;Sambal teri kacang|2 sdm|140|8|8|9;Ikan nila bakar|1 ekor|250|34|2|12;Gurame goreng|1 porsi|380|32|8|22;Gurame asam manis|1 porsi|420|30|30|18;Patin bakar|1 porsi|300|28|4|19;Ikan pindang|1 ekor kecil|130|18|0|6;Mangut lele|1 porsi|360|22|6|28;Tuna sambal matah|1 porsi|240|30|4|11;Arsik ikan mas|1 porsi|320|24|5|23;Pecak ikan|1 porsi|280|24|5|18;Udang goreng tepung|5 ekor|280|16|20|15;Udang saus padang|1 porsi|260|22|14|13;Udang bakar|5 ekor|150|24|2|5;Cumi goreng tepung|1 porsi|320|20|22|16;Cumi saus padang|1 porsi|240|22|12|11;Cumi hitam|1 porsi|220|22|6|12;Kepiting saus tiram|1 porsi|290|24|16|14;Kepiting soka goreng|2 ekor|380|20|24|22;Kerang rebus|100 g|90|15|4|2;Kerang saus padang|1 porsi|200|16|14|9;Otak-otak ikan|3 buah|180|12|20|5;Pempek kapal selam|1 buah|290|12|34|11;Pempek lenjer|1 buah|130|7|20|2;Pempek adaan|3 buah|220|8|28|8;Tekwan|1 mangkuk|240|12|30|7;Model (kuah pempek)|1 mangkuk|260|12|32|9;Siomay ikan|4 buah|220|14|22|8;Bandeng presto|1 potong|200|22|0|12;Sate bandeng|2 tusuk|180|18|6|9`,
+'Sayur, tahu & telur':`Pecel sayur|1 porsi|300|11|30|14;Urap sayur|1 porsi|180|5|14|11;Gudeg nangka|1 porsi|250|4|40|9;Sayur asem|1 mangkuk|80|3|16|1;Sayur lodeh|1 mangkuk|180|4|14|12;Sayur sop|1 mangkuk|70|3|10|2;Tumis kangkung|1 porsi|90|3|7|6;Tumis buncis|1 porsi|100|3|10|6;Cah brokoli|1 porsi|110|4|10|7;Sambal goreng kentang|1 porsi|200|3|20|12;Sambal goreng ati|1 porsi|240|14|10|16;Krecek rambak|1 porsi|180|8|10|12;Oseng pepaya muda|1 porsi|90|2|10|5;Terong balado|1 porsi|150|2|12|11;Terong bakar|1 buah|60|2|12|.5;Tahu bacem|2 potong|150|9|14|7;Tempe bacem|2 potong|180|10|18|8;Tempe mendoan|2 potong|200|9|14|12;Tempe orek|3 sdm|150|7|14|8;Perkedel kentang|2 buah|180|4|20|9;Perkedel jagung|2 buah|160|4|18|8;Pepes tahu|1 bungkus|110|8|6|7;Tahu isi|2 buah|200|6|18|12;Tahu telur|1 porsi|420|18|40|20;Tahu gejrot|1 porsi|140|8|14|6;Tahu sumedang|3 buah|120|8|3|9;Tahu bulat|5 buah|180|6|14|11;Telur balado|1 butir|140|7|5|10;Telur ceplok|1 butir|110|6|.5|9;Telur asin|1 butir|110|8|1|8;Telur pindang|1 butir|80|6|1|6;Semur telur|1 butir|150|7|8|9;Opor telur|1 butir|200|7|4|17;Karedok|1 porsi|250|9|20|15;Ketoprak|1 porsi|380|14|42|16;Lotek|1 porsi|300|10|28|16;Rujak cingur|1 porsi|320|12|36|14;Rujak buah|1 porsi|120|2|28|1;Asinan Betawi|1 porsi|180|5|28|5;Asinan Bogor|1 porsi|140|1|30|1;Lalapan + sambal|1 porsi|60|3|9|2;Daun singkong rebus|1 porsi|80|5|12|1;Urap jantung pisang|1 porsi|90|3|14|3;Rica tempe|1 porsi|180|8|14|10;Oseng tempe kacang panjang|1 porsi|150|7|14|8`,
+'Soto, sup & bakso':`Rawon|1 mangkuk|350|26|10|22;Soto betawi|1 mangkuk|450|20|14|35;Soto lamongan|1 mangkuk|320|20|20|16;Soto kudus|1 mangkuk|240|18|12|12;Soto madura|1 mangkuk|300|20|16|16;Soto banjar|1 mangkuk|340|20|30|14;Soto padang|1 mangkuk|360|20|25|20;Soto mie|1 mangkuk|350|18|40|13;Coto makassar|1 mangkuk|400|26|10|28;Pallubasa|1 mangkuk|420|24|14|30;Sop buntut|1 mangkuk|450|30|12|30;Sop iga|1 mangkuk|420|28|12|28;Sop kaki kambing|1 mangkuk|400|26|8|29;Sop ayam|1 mangkuk|180|14|12|8;Sop ikan|1 mangkuk|160|18|8|6;Sop konro|1 mangkuk|380|28|8|26;Bakso urat|1 mangkuk|420|22|40|18;Bakso Malang|1 mangkuk|480|20|52|20;Bakso aci|1 mangkuk|350|6|60|8;Cuanki|1 mangkuk|300|10|42|10;Batagor|1 porsi|350|14|32|18;Siomay Bandung|1 porsi|320|14|34|14;Empal gentong|1 mangkuk|420|24|8|32;Garang asem|1 bungkus|220|18|8|12;Brongkos|1 mangkuk|300|18|14|20;Laksa Bogor|1 mangkuk|420|14|45|20;Pangsit kuah|1 mangkuk|250|12|28|9`,
+'Mie & kwetiau':`Mie aceh goreng|1 piring|520|18|65|20;Mie goreng jawa|1 piring|480|14|65|18;Mie godog|1 porsi|420|14|58|14;Mie instan kuah|1 bungkus|380|8|54|15;Mie kocok|1 mangkuk|380|14|50|14;Kwetiau goreng|1 piring|460|14|62|18;Kwetiau siram|1 piring|420|16|55|15;Kwetiau sapi|1 piring|500|20|62|18;Bihun goreng|1 piring|380|10|55|13;Mie bangka|1 mangkuk|420|16|56|14;Mie tek-tek|1 porsi|450|14|60|17;Mie celor|1 mangkuk|450|14|55|20;Mie ongklok|1 mangkuk|380|12|55|12;Bakmi pangsit|1 mangkuk|480|18|62|18;Lomie|1 mangkuk|420|14|55|16;Mie pedas (Gacoan)|1 porsi|520|12|68|22;Seblak|1 porsi|420|10|45|22;Mie kangkung|1 porsi|380|8|55|14`,
+'Kue & jajanan':`Martabak telur|1 potong|250|10|22|14;Martabak manis|1 potong|220|4|30|10;Terang bulan mini|1 potong|200|4|28|8;Pukis|1 buah|120|3|16|5;Kue lapis|1 potong|110|1|20|3;Kue lumpur|1 buah|140|2|18|7;Kue cubit|5 buah|150|3|22|5;Kue putu|2 buah|120|2|24|2;Klepon|3 buah|150|2|30|3;Onde-onde|1 buah|130|2|19|5;Dadar gulung|1 buah|140|2|22|5;Risoles|1 buah|160|5|18|7;Pastel|1 buah|150|4|16|8;Lumpia semarang|1 buah|140|5|16|6;Lumpia basah|1 buah|130|4|18|5;Kue cucur|1 buah|150|1|24|6;Getuk|1 potong|130|1|30|1;Cenil|1 porsi|140|1|32|1;Lupis|2 potong|160|3|34|1;Serabi|1 buah|130|3|22|3;Bika ambon|1 potong|160|3|26|5;Nastar|3 buah|160|2|20|8;Kastengel|3 buah|150|3|10|10;Dodol|2 potong|150|1|30|3;Wajik|1 potong|150|2|32|2;Cendol|1 gelas|280|2|50|8;Es campur|1 mangkuk|320|3|60|8;Es teler|1 gelas|350|3|52|15;Es doger|1 gelas|300|3|50|9;Bubur sumsum|1 mangkuk|220|2|42|5;Bubur ketan hitam|1 mangkuk|280|4|50|6;Kolak pisang|1 mangkuk|250|2|48|6;Bubur candil|1 mangkuk|260|3|50|6;Sosis solo|1 buah|200|7|20|10;Kue ape|2 buah|120|2|18|4;Cimol|1 porsi|220|2|35|8;Cilok|1 porsi|250|5|45|5;Cireng|3 buah|260|3|38|11;Roti bakar cokelat keju|1 porsi|380|9|45|18;Donat|1 buah|250|3|30|13;Es krim|1 scoop|140|2|17|7`,
+'Camilan':`Basreng|1 bungkus|200|9|18|11;Sale pisang|3 buah|150|1|32|2;Keripik singkong|1 bungkus|180|1|22|10;Keripik tempe|1 bungkus|170|6|15|10;Keripik pisang|1 bungkus|190|1|26|10;Rempeyek kacang|2 buah|140|4|10|9;Emping melinjo|5 keping|90|2|10|5;Kerupuk putih|3 buah|80|1|12|3;Kerupuk udang|3 buah|90|1|12|4;Kacang bawang|30 g|170|7|9|12;Popcorn|1 cup|110|3|22|1`,
+'Buah':`Mangga|1 buah|135|1|35|.6;Jambu biji|1 buah|50|2|11|.7;Nanas|1 potong|50|.5|13|.1;Melon|1 potong|35|1|8|.2;Salak|3 buah|80|1|20|.1;Rambutan|5 buah|70|.5|17|.1;Manggis|3 buah|90|1|22|.5;Duku / langsat|10 buah|90|1|22|.3;Kelengkeng|10 buah|60|1|15|.1;Anggur|1 genggam|70|.7|18|.2;Stroberi|5 buah|25|.5|6|.2;Pir|1 buah|100|.6|27|.2;Kiwi|1 buah|45|.9|11|.4;Buah naga|1/2 buah|60|1|13|.4;Belimbing|1 buah|35|1|8|.3;Nangka|3 siung|100|1.5|24|.3;Sirsak|100 g|66|1|17|.3;Markisa|2 buah|35|2|8|.3;Sawo|1 buah|140|1|34|1.5;Jeruk bali|1 potong|60|1|15|.1;Durian|3 biji (100 g)|147|2|27|5`,
+'Minuman':`Es teh manis|1 gelas|90|0|23|0;Es jeruk|1 gelas|110|.5|27|.2;Kopi tubruk|1 cangkir|70|.3|17|0;Kopi susu|1 gelas|120|3|18|4;Es kopi susu|1 gelas|180|3|28|6;Wedang jahe|1 gelas|70|0|18|0;Wedang ronde|1 mangkuk|200|3|40|3;Bandrek|1 gelas|130|1|27|2;Bajigur|1 gelas|150|1|28|4;Teh tarik|1 gelas|150|3|24|5;Es dawet|1 gelas|230|2|44|6;Soda gembira|1 gelas|200|2|42|3;Susu kedelai|1 gelas|100|7|8|4;Air kelapa muda|1 gelas|45|.5|10|.3;Es kelapa muda|1 gelas|120|1|28|1;Es lemon tea|1 gelas|100|0|26|0;Es cincau|1 gelas|110|1|27|0;Jus alpukat|1 gelas|280|3|30|18;Jus mangga|1 gelas|150|1|36|.5;Jus jambu|1 gelas|130|1|30|.5;Jus melon|1 gelas|110|1|26|.3;Cappuccino|1 cangkir|120|6|10|6;Latte|1 gelas|190|10|18|8;Matcha latte|1 gelas|220|8|30|7;Milo|1 gelas|180|5|30|5;Cokelat panas|1 gelas|200|6|28|8;Susu cokelat UHT|1 kotak|140|5|20|4;Es sirup|1 gelas|110|0|28|0`,
+'Sambal & pelengkap':`Sambal terasi|1 sdm|25|.5|3|1.3;Sambal matah|2 sdm|50|.5|3|4;Sambal bawang|1 sdm|30|.5|3|2;Sambal ijo|2 sdm|50|1|4|3;Sambal kecap|1 sdm|30|.3|5|1;Sambal kacang (bumbu pecel)|2 sdm|110|4|8|8;Sambal dabu-dabu|2 sdm|35|.5|4|2;Sambal tempoyak|1 sdm|50|1|4|3;Kecap manis|1 sdm|35|.5|8|0;Saus tomat|1 sdm|15|.2|4|0;Mayones|1 sdm|90|0|.5|10;Acar timun wortel|2 sdm|20|.3|4|.1;Serundeng kelapa|2 sdm|90|2|6|7;Bawang goreng|1 sdm|45|.5|4|3;Santan|50 ml|90|1|2|9`,
+'Makanan unik':`Ulat sagu bakar|10 ekor|180|9|2|15;Ulat jati goreng|30 g|160|13|3|10;Belalang goreng|50 g|230|20|8|13;Jangkrik goreng|50 g|200|18|4|11;Sate kelinci|10 tusuk|300|30|8|16;Sate kuda|10 tusuk|320|30|8|18;Sate belut|1 porsi|250|18|6|16;Belut goreng|1 porsi|280|20|5|19;Swike kodok|1 mangkuk|260|22|8|15;Semur jengkol|1 porsi|280|6|30|15;Pete goreng|1 porsi|200|8|18|11;Pete balado|1 porsi|220|8|16|14;Rendang jengkol|1 porsi|300|6|28|18;Tempoyak (durian fermentasi)|2 sdm|90|1|10|5;Es durian|1 gelas|320|3|42|15;Pancake durian|1 buah|220|3|26|11;Otak sapi goreng|1 porsi|260|12|10|20;Gulai kepala ikan|1 porsi|380|28|8|26;Kerupuk kulit (jangek)|1 bungkus|150|9|2|12;Tempe gembus goreng|2 potong|120|4|12|6;Sate gembus|3 tusuk|110|3|14|5;Telur bebek asin|1 butir|130|9|1|10;Telur gulung|5 tusuk|220|8|10|16;Dayok na binatur|1 porsi|380|26|6|27;Naniura|1 porsi|180|20|4|9`
+};
+const D2={
+'Buah':`Pisang ambon|1 buah|105|1.3|27|.4;Pisang kepok rebus|1 buah|120|1|29|.3;Pisang raja|1 buah|130|1.2|33|.4;Jeruk mandarin / keprok|1 buah|47|.8|12|.3;Jeruk nipis|1 buah|20|.4|7|.1;Lemon|1 buah|17|.6|5|.2;Blewah|1 potong|35|.8|8|.2;Semangka kuning|1 potong|80|1.5|20|.4;Jambu air|3 buah|35|.6|8|.2;Kedondong|1 buah|40|.7|10|.2;Kersen (talok)|10 buah|30|.3|7|.1;Leci|5 buah|35|.5|9|.2;Blueberry|50 g|30|.4|7|.2;Persik|1 buah|60|1.4|15|.4;Plum|1 buah|30|.5|8|.2;Ceri|10 buah|50|1|12|.2;Aprikot|3 buah|50|1.5|12|.4;Kurma|3 buah|70|.5|19|.1;Kismis|1 sdm|30|.3|8|0;Delima|1/2 buah|115|2|26|1.6;Terong belanda|1 buah|45|1|10|.5;Sukun goreng|2 potong|200|2|35|7;Sukun rebus|100 g|110|1|27|.2;Matoa|5 buah|80|1|20|.3;Kesemek|1 buah|120|1|31|.4;Mangga muda|1 buah|70|1|17|.4;Mangga harum manis|1 buah|135|1|35|.6;Nanas madu|1 potong|55|.5|14|.1;Pepaya california|1 potong|60|.7|15|.2;Cempedak|3 biji|120|2|28|.4;Salak pondoh|3 buah|80|1|20|.1;Gandaria|5 buah|60|.8|15|.3;Bengkuang|100 g|40|1|9|.1;Timun|1 buah|30|1|7|.2;Tomat|1 buah|22|1|5|.2;Wortel|1 buah|25|.6|6|.1;Daging kelapa muda|50 g|90|.5|4|9;Kelapa parut|2 sdm|50|.5|2|5;Salad buah|1 mangkuk|110|2|26|1`,
+'Jus & smoothie':`Jus apel|1 gelas|120|.3|29|.3;Jus wortel|1 gelas|90|2|20|.5;Jus tomat|1 gelas|50|2|10|.3;Jus semangka|1 gelas|90|1|22|.3;Jus nanas|1 gelas|130|1|32|.3;Jus sirsak|1 gelas|140|1|34|.4;Jus stroberi|1 gelas|110|1|26|.5;Jus belimbing|1 gelas|80|1|19|.4;Jus pepaya|1 gelas|110|1|27|.3;Jus pisang|1 gelas|220|4|40|5;Jus terong belanda|1 gelas|120|1|28|.5;Jus buah naga|1 gelas|110|2|26|.5;Jus kiwi|1 gelas|110|1.5|26|.6;Jus lemon madu|1 gelas|90|.3|23|0;Jus campur|1 gelas|150|1.5|36|.6;Jus alpukat cokelat|1 gelas|340|4|42|18;Jus jeruk peras segar|1 gelas|110|2|26|.5;Jus mangga susu|1 gelas|220|4|38|6;Jus bit|1 gelas|100|2|23|.2;Jus timun|1 gelas|50|1.5|11|.3;Jus bayam / kale|1 gelas|90|3|18|1;Smoothie mangga|1 gelas|220|4|45|3;Smoothie stroberi pisang|1 gelas|230|5|48|2;Smoothie bowl|1 mangkuk|350|8|58|10;Milkshake vanilla|1 gelas|350|9|50|12;Milkshake cokelat|1 gelas|400|9|58|14;Milkshake stroberi|1 gelas|360|8|54|12;Es alpukat kocok|1 gelas|380|4|45|20;Es kelapa jeruk|1 gelas|130|1|31|1;Infused water lemon|1 gelas|10|0|3|0`,
+'Kopi':`Espresso|1 shot|5|.3|1|0;Americano|1 gelas|10|.5|2|0;Flat white|1 gelas|150|8|12|8;Mocha|1 gelas|290|9|36|12;Caramel macchiato|1 gelas|250|8|35|9;Kopi susu kekinian|1 gelas|200|4|30|7;Kopi hitam es|1 gelas|10|.4|2|0;Kopi hitam gula|1 cangkir|40|.3|10|0;Kopi jahe|1 gelas|90|.5|20|0;Kopi joss|1 gelas|100|.5|22|0;Kopi tarik|1 gelas|150|3|22|5;Kopi dalgona|1 gelas|230|5|32|8;Affogato|1 porsi|180|4|24|8;Frappe kopi|1 gelas|330|5|55|10;Kopi vietnam (susu kental)|1 gelas|180|3|30|5;Kopi susu pandan|1 gelas|210|4|32|7;Hazelnut latte|1 gelas|270|9|35|10;Vanilla latte|1 gelas|250|9|33|9;Caramel latte|1 gelas|280|7|42|10;Es cappuccino|1 gelas|130|6|11|6;Kopi instan 3in1|1 sachet|90|1|16|2;Kopi talua (Padang)|1 gelas|200|6|25|8`,
+'Teh & matcha':`Teh tawar|1 gelas|2|0|.5|0;Teh hijau|1 gelas|2|0|.5|0;Teh melati|1 gelas|2|0|.5|0;Teh poci (gula batu)|1 gelas|40|0|10|0;Teh jahe|1 gelas|40|0|10|0;Es teh tarik|1 gelas|180|3|28|6;Teh susu (milk tea)|1 gelas|150|4|22|5;Thai tea|1 gelas|230|3|42|6;Thai tea boba|1 gelas|380|4|75|7;Matcha murni|1 gelas|5|.5|1|0;Matcha es susu|1 gelas|200|7|28|6;Matcha boba|1 gelas|350|6|65|7;Brown sugar boba milk|1 gelas|420|5|75|10;Taro milk tea|1 gelas|360|4|64|9;Chocolate boba|1 gelas|400|5|72|10;Cheese tea|1 gelas|320|5|50|11;Fruit tea|1 gelas|150|0|37|0;Lychee tea|1 gelas|140|0|35|0;Peach tea|1 gelas|130|0|32|0;Lemon tea hangat|1 gelas|80|0|20|0;Honey lemon tea|1 gelas|110|0|28|0;Teh botol (Sosro)|1 botol 350 ml|110|0|27|0;Teh kotak|1 kotak 300 ml|100|0|25|0;Teh pucuk|1 botol 350 ml|80|0|20|0;Milk tea instan|1 sachet|140|2|28|3;Kombucha|1 botol|60|0|14|0`,
+'Susu & cokelat':`Susu skim|1 gelas|90|9|13|.3;Susu almond|1 gelas|40|1|1|3;Susu oat|1 gelas|120|3|16|5;Susu kambing|1 gelas|170|8|12|10;Susu kental manis|1 sdm|60|1|10|1.5;Susu UHT putih|1 kotak 250 ml|150|8|12|8;Susu UHT stroberi|1 kotak|140|4|22|4;Susu jahe|1 gelas|150|6|18|6;STMJ|1 gelas|250|8|30|10;Susu telur madu|1 gelas|230|9|24|10;Es cokelat|1 gelas|250|5|38|9;Choco latte|1 gelas|280|7|40|10;Cokelat frappe|1 gelas|360|6|58|12;Cokelat dark panas|1 gelas|180|4|25|8;Ovaltine|1 gelas|160|4|28|3;Susu kurma|1 gelas|200|7|35|4;Whey protein shake|1 gelas|150|25|6|2;Yakult|1 botol|50|1|12|0;Yogurt minum (Cimory)|1 botol|110|3|20|2;Yoghurt buah|1 cup|130|4|23|2;Pop Ice|1 gelas|180|2|36|3`,
+'Es & minuman dingin':`Es cincau hijau|1 gelas|110|1|27|0;Es cincau hitam|1 gelas|110|1|27|0;Cincau susu|1 gelas|160|3|30|3;Es kopyor|1 gelas|250|2|40|10;Es buah|1 mangkuk|180|2|42|1;Es pisang ijo|1 porsi|330|4|55|10;Es podeng|1 gelas|280|3|46|9;Es oyen|1 gelas|350|4|58|12;Es puter|1 scoop|150|2|22|6;Es shanghai|1 gelas|220|2|45|4;Es blewah|1 gelas|110|1|27|0;Es timun serut|1 gelas|90|.5|23|0;Es selasih|1 gelas|100|.5|25|0;Es kuwut|1 gelas|110|.5|27|0;Es degan|1 gelas|110|.5|26|.5;Es kelapa gula merah|1 gelas|150|1|35|1;Es jelly|1 gelas|120|1|30|0;Es tebu|1 gelas|180|0|45|0;Es rumput laut|1 gelas|100|1|24|0;Es mambo|1 buah|80|0|20|0;Es lilin|1 buah|60|0|15|0;Es krim cone|1 buah|200|3|28|9;Es soda susu|1 gelas|180|3|36|3;Es tape ketan|1 gelas|200|3|42|1`,
+'Jamu & jadul':`Beras kencur|1 gelas|90|.5|20|1;Kunyit asam|1 gelas|70|.4|17|.3;Temulawak|1 gelas|60|.5|14|.5;Sinom|1 gelas|70|0|18|0;Jamu pahitan|1 gelas|10|.3|2|0;Wedang uwuh|1 gelas|50|0|13|0;Wedang secang|1 gelas|60|0|15|0;Wedang jahe susu|1 gelas|120|3|20|3;Sekoteng|1 mangkuk|180|3|35|3;Bir pletok|1 gelas|70|0|18|0;Air tape|1 mangkuk|160|2|35|1;Limun|1 gelas|100|0|26|0;Teh talua (Padang)|1 gelas|180|5|25|6;Legen|1 gelas|70|0|17|0;Lahang (nira)|1 gelas|60|0|15|0;Cabe puyang|1 gelas|60|.5|14|.5;Susu segar sapi|1 gelas|150|8|12|8`,
+'Minuman kemasan':`Coca-Cola|1 kaleng|140|0|39|0;Sprite|1 kaleng|140|0|38|0;Fanta|1 kaleng|160|0|44|0;Pepsi|1 kaleng|150|0|41|0;Cola zero|1 kaleng|0|0|0|0;Ginger ale|1 kaleng|130|0|34|0;Air soda|1 gelas|0|0|0|0;Pocari Sweat|1 botol 350 ml|80|0|20|0;Mizone|1 botol 500 ml|90|0|22|0;Isotonik (Powerade)|1 botol|80|0|20|0;Kratingdaeng|1 botol|100|0|25|0;Red Bull|1 kaleng 250 ml|110|0|27|0;Monster|1 kaleng|210|0|54|0;Air kelapa kemasan|1 kotak|60|0|14|0;Nutrisari|1 gelas|70|0|18|0;Sirup (Marjan)|2 sdm|50|0|13|0;Frestea|1 botol|100|0|25|0;Floridina|1 botol|90|0|22|0;Susu beruang|1 kaleng|130|8|12|7`,
+'Western & modern':`Pizza|1 slice|280|12|34|10;Burger keju|1 buah|450|25|38|22;Burger ayam|1 buah|420|20|40|20;Cheeseburger double|1 buah|650|38|40|36;Hot dog|1 buah|290|10|24|17;Kentang goreng|1 porsi sedang|365|4|48|17;Fried chicken (KFC)|1 potong|290|19|10|19;Chicken wings|4 potong|340|28|8|22;Spaghetti bolognese|1 piring|480|20|65|16;Spaghetti carbonara|1 piring|560|20|60|26;Macaroni schotel|1 porsi|380|14|36|20;Lasagna|1 porsi|420|22|38|20;Mac and cheese|1 porsi|450|16|50|20;Sandwich tuna|1 buah|320|18|32|13;Sandwich telur|1 buah|290|12|30|13;Club sandwich|1 buah|520|28|42|26;Croissant|1 buah|230|5|26|12;Pancake|2 buah|230|6|34|8;Waffle|1 buah|220|6|30|9;Roti canai|1 buah|300|6|40|12;Roti maryam|1 buah|260|6|38|9;Kebab|1 buah|420|22|42|18;Shawarma|1 porsi|480|26|42|22;Steak sirloin|150 g|320|36|0|19;Steak ayam|1 porsi|350|32|14|18;Fish and chips|1 porsi|650|28|60|34;Salad sayur (dressing)|1 mangkuk|150|3|12|10;Caesar salad|1 mangkuk|280|10|14|20;Sup krim jagung|1 mangkuk|180|4|24|8;Sup krim jamur|1 mangkuk|200|4|18|13;Omelet keju|1 porsi|280|18|2|22;Telur orak-arik|2 butir|200|13|2|15;Sosis bakar|1 buah|180|7|3|15;Taco|1 buah|210|9|20|10;Burrito|1 buah|450|20|55|16;Quesadilla|1 porsi|420|18|34|24;Mashed potato|1 porsi|180|3|28|7;Garlic bread|2 potong|220|5|26|11;Cereal + susu|1 mangkuk|230|7|40|4;Granola + yoghurt|1 mangkuk|280|9|42|8;Bagel + cream cheese|1 buah|360|12|58|9`,
+'Asia (Jepang, Korea, Cina)':`Sushi roll (maki)|6 potong|230|8|42|2;Salmon sashimi|5 potong (100 g)|200|20|0|13;Ramen|1 mangkuk|520|22|65|18;Udon|1 mangkuk|420|12|78|5;Soba|1 mangkuk|350|14|68|2;Takoyaki|6 buah|290|9|32|13;Okonomiyaki|1 buah|450|15|45|23;Chicken katsu|1 porsi|450|28|28|24;Katsudon|1 mangkuk|780|32|95|26;Gyudon|1 mangkuk|700|24|96|22;Chicken teriyaki|1 porsi|320|30|18|14;Tempura udang|3 buah|240|10|20|13;Onigiri|1 buah|180|4|38|1;Miso soup|1 mangkuk|40|3|4|1.5;Edamame|100 g|120|11|9|5;Gyoza|5 buah|260|10|28|12;Dimsum siomay|3 buah|150|9|14|6;Hakau|3 buah|120|6|18|3;Bakpao daging|1 buah|240|9|36|7;Bakpao kacang hijau|1 buah|230|5|42|5;Nasi ayam Hainan|1 piring|550|28|70|16;Bibimbap|1 mangkuk|560|20|80|16;Kimchi|50 g|10|.5|2|.1;Tteokbokki|1 porsi|380|8|78|4;Korean fried chicken|3 potong|420|26|24|24;Kimbap|6 potong|300|9|50|7;Ramyeon|1 bungkus|500|10|74|16;Samgyeopsal|100 g|330|15|0|30;Jjajangmyeon|1 mangkuk|700|20|105|20;Pad thai|1 piring|480|18|64|16;Tom yum|1 mangkuk|140|12|10|6;Dumpling kuah|5 buah|260|11|30|10;Fuyunghai|1 porsi|280|16|12|18;Sapo tahu|1 porsi|260|12|18|15;Pangsit goreng|5 buah|220|6|22|12;Hot pot|1 porsi|450|30|25|25`,
+'Roti & kue modern':`Roti tawar selai cokelat|2 lembar|260|6|40|9;Roti tawar selai kacang|2 lembar|300|11|34|14;Roti cokelat|1 buah|220|5|34|7;Roti sobek|1 buah|180|5|30|4;Roti manis isi kelapa|1 buah|220|5|36|6;Roti gambang|1 potong|130|3|22|3;Brownies|1 potong|250|3|32|13;Bolu kukus|1 buah|120|2|20|4;Bolu pandan|1 potong|140|3|22|5;Bolu gulung|1 potong|160|3|24|6;Cheesecake|1 potong|350|6|28|24;Cupcake|1 buah|250|2|36|11;Pie susu|1 buah|150|3|20|7;Egg tart|1 buah|220|4|24|12;Kue sus|1 buah|140|3|14|8;Muffin cokelat|1 buah|380|5|50|18;Cinnamon roll|1 buah|420|6|58|18;Cookies choc chip|1 buah|160|2|22|8;Chocolate cake|1 potong|350|5|50|15;Red velvet|1 potong|380|4|52|17;Tiramisu|1 porsi|400|6|38|24;Puding|1 cup|130|3|22|3;Puding cokelat|1 cup|160|3|26|5;Pisang molen|1 buah|200|2|30|8;Kue pancong|1 potong|160|3|24|6;Kembang goyang|3 buah|120|1|16|6;Kue semprong|3 buah|100|1|14|4;Kue mangkok|1 buah|110|1|24|1;Apem|1 buah|120|2|24|2;Getuk lindri|1 potong|140|1|32|1;Kue talam|1 buah|110|1|20|3;Kue lekker|1 buah|150|3|22|5;Lapis legit|1 potong|160|2|18|9;Pisang epe|1 porsi|200|1|38|6;Barongko|1 buah|110|2|20|3`,
+'Lauk & hidangan':`Nasi + ayam goreng (paket)|1 porsi|580|26|70|22;Pecel lele + nasi|1 porsi|620|28|68|26;Pecel ayam + nasi|1 porsi|650|30|70|28;Nasi telur dadar|1 porsi|520|16|68|20;Kentang balado|1 porsi|180|2|22|10;Bakwan jagung|1 buah|130|3|16|6;Kering tempe|3 sdm|170|7|20|8;Sambal goreng tahu tempe|1 porsi|180|8|14|10;Kangkung belacan|1 porsi|100|3|8|6;Sayur bening|1 mangkuk|40|2|7|.5;Tumis tauge|1 porsi|90|4|8|5;Tumis labu siam|1 porsi|70|1|9|3;Tumis pare|1 porsi|90|3|8|5;Tumis sawi|1 porsi|85|3|8|5;Gado-gado lontong|1 porsi|420|14|50|18;Pindang patin|1 mangkuk|180|20|5|8;Laksan|1 porsi|380|10|40|20;Celimpungan|1 porsi|320|10|38|14;Soto Medan|1 mangkuk|360|18|28|18;Lontong Medan|1 porsi|420|14|52|16;Songkolo|1 porsi|220|4|45|3;Sop saudara|1 mangkuk|350|20|18|22;Plecing kangkung|1 porsi|70|2|8|4;Sate rembiga|10 tusuk|330|28|10|20;Nasi balap puyung|1 porsi|450|16|60|15;Pesmol ikan|1 porsi|240|22|6|13;Oseng mercon|1 porsi|420|24|10|30;Sate klathak|5 tusuk|300|24|2|22;Tahu campur|1 porsi|380|14|40|16;Lontong balap|1 porsi|420|14|52|16;Rujak soto|1 porsi|420|16|40|20;Semanggi Surabaya|1 porsi|180|5|22|8;Lontong kupang|1 porsi|380|12|55|10;Ayam lodho|1 potong|290|22|5|20;Sego tempong|1 porsi|520|18|65|20;Pecel pincuk|1 porsi|300|10|32|14;Tuna kaleng|1 kaleng|120|26|0|1;Sarden kaleng|1 kaleng|190|22|1|11;Tahu putih|1 potong|40|4|1|2.5;Tempe kukus|50 g|100|10|7|4;Kacang merah rebus|100 g|120|8|20|.5;Telur puyuh rebus|5 butir|80|6|.5|6;Dada ayam rebus|100 g|165|31|0|3.6`,
+'Camilan':`Wafer|3 keping|150|1|22|7;Biskuit cokelat (Oreo)|3 keping|160|1|25|7;Snack jagung (Chiki)|1 bungkus|140|2|18|7;Taro snack|1 bungkus|140|2|16|8;Mie remas|1 bungkus|150|3|20|7;Kuaci|30 g|170|6|5|14;Kacang tanah goreng|30 g|180|8|5|15;Kacang tanah rebus|100 g|190|8|12|13;Kacang mete|30 g|165|5|9|13;Protein bar|1 batang|220|20|22|7;Granola bar|1 batang|120|2|18|5;Permen|1 buah|20|0|5|0;Jelly|1 cup|60|0|15|0;Dark chocolate|20 g|110|1.5|9|8;Tahu crispy|1 porsi|200|8|10|14;Pisang cokelat|1 buah|180|2|28|7;Pisang aroma|1 buah|160|1|25|6;Singkong goreng|3 potong|200|2|35|6;Ubi goreng|3 potong|180|2|30|6;Sosis goreng|1 buah|150|5|3|13;Dimsum mentai|3 buah|200|8|16|11`,
+'Sambal & pelengkap':`Sambal bajak|1 sdm|35|.5|3|2.5;Sambal tomat|1 sdm|20|.3|3|1;Sambal oncom|1 sdm|35|1|3|2;Sambal geprek|2 sdm|60|1|5|4;Sambal roa|1 sdm|50|3|2|4;Sambal pencit|2 sdm|20|.3|5|0;Saus sambal botol|1 sdm|15|.2|3|0;Saus kacang sate|2 sdm|110|4|8|8;Bumbu kacang gado-gado|3 sdm|150|5|10|11;Keju cheddar|1 slice|70|4|.5|6;Mentega|1 sdm|100|0|0|11;Selai kacang|2 sdm|190|7|7|16;Selai stroberi|1 sdm|50|0|13|0;Madu|1 sdm|64|0|17|0;Gula pasir|1 sdt|16|0|4|0;Gula aren cair|1 sdm|50|0|13|0;Minyak goreng|1 sdm|120|0|0|14`
+};
+const D3={
+'Ayam & bebek':`Ayam goreng bawang|1 potong|290|20|9|19;Ayam goreng kampung|1 potong|270|22|4|18;Ayam bakar madu|1 potong|270|22|10|15;Ayam bakar bumbu bali|1 potong|260|22|5|16;Ayam rica kemangi|1 potong|280|22|5|18;Ayam saus padang|1 porsi|300|22|12|17;Ayam saus tiram|1 porsi|290|22|12|16;Ayam kung pao|1 porsi|340|24|16|20;Ayam cah jamur|1 porsi|240|20|10|14;Ayam tim jamur|1 porsi|200|20|6|10;Ayam masak merah|1 potong|290|22|8|19;Ayam masak habang|1 potong|280|22|9|17;Ayam rendang|1 potong|330|24|6|24;Ayam kari|1 potong|300|22|8|20;Ayam bumbu kuning|1 potong|280|22|6|18;Ayam goreng serundeng|1 potong|320|20|12|21;Ayam pedas manis|1 porsi|330|22|20|17;Ayam asap|1 potong|240|24|2|15;Ayam geprek keju|1 porsi|600|32|36|34;Ayam sambal kemangi|1 potong|270|22|5|17;Dada ayam goreng|1 potong|300|26|10|17;Sayap ayam goreng|2 potong|320|20|10|22;Kulit ayam goreng|50 g|260|8|2|25;Abon ayam|2 sdm (20 g)|90|7|7|4;Tumis ayam kembang kol|1 porsi|230|20|10|12`,
+'Daging & jeroan':`Oseng daging sapi|1 porsi|280|22|8|18;Oseng daging cabai hijau|1 porsi|290|22|8|19;Oseng kikil|1 porsi|260|16|6|19;Oseng jeroan|1 porsi|270|18|6|19;Sapi saus tiram|1 porsi|320|24|12|20;Sapi cabai hijau|1 porsi|290|24|7|18;Sapi bumbu kuning|1 porsi|300|24|6|20;Daging rica-rica|1 porsi|310|25|6|20;Daging asap goreng|50 g|120|10|1|9;Sapi teriyaki|1 porsi|330|26|16|18;Sapi cah brokoli|1 porsi|260|22|10|14;Gulai sapi|1 porsi|360|24|6|27;Gulai babat|1 porsi|280|16|6|21;Sop daging|1 mangkuk|260|20|10|15;Sambal goreng daging|1 porsi|300|20|10|20;Krengsengan kambing|1 porsi|380|24|10|28;Iga penyet|1 porsi|520|34|14|36;Iga goreng|1 porsi|480|32|8|35;Sate sapi bumbu kacang|10 tusuk|420|30|14|27;Kari kambing|1 porsi|420|26|10|30;Rendang paru|1 porsi|240|16|8|16;Empal bumbu|2 potong|270|22|10|16;Rolade daging|2 potong|240|16|10|15;Semur lidah|1 porsi|330|20|10|24;Dendeng sapi|2 potong|200|22|6|10;Bakso goreng|5 buah|300|12|20|19;Meatball|5 buah|280|16|14|18;Sosis sapi|1 buah|160|6|3|13;Burger patty|1 buah|250|18|1|19;Babi kecap|1 porsi|360|20|14|26;Babi asam manis|1 porsi|420|18|34|24;Char siu (babi panggang)|100 g|250|20|10|15;Bak kut teh|1 mangkuk|280|22|6|18`,
+'Seafood & ikan':`Ikan bakar jimbaran|1 ekor|260|32|4|12;Ikan mujair goreng|1 ekor|230|22|3|14;Ikan kakap asam manis|1 porsi|350|28|24|15;Ikan kakap bakar|1 porsi|220|32|2|9;Salmon panggang|100 g|208|20|0|13;Ikan dori goreng tepung|1 porsi|300|18|20|16;Ikan tongkol balado|1 porsi|250|25|6|14;Ikan cakalang fufu|1 porsi|200|28|2|9;Ikan kembung bakar|1 ekor|180|22|0|10;Ikan tenggiri goreng|1 potong|200|22|2|11;Ikan gabus goreng|1 ekor|210|24|2|12;Udang saus mentega|1 porsi|300|22|10|18;Udang asam manis|1 porsi|290|20|24|12;Kepiting lada hitam|1 porsi|300|24|12|17;Cumi bakar|1 ekor|150|22|4|5;Cumi isi|2 buah|250|18|14|14;Kerang hijau rebus|100 g|85|14|4|2;Teri medan|2 sdm|100|14|0|5`,
+'Sayur, tahu & telur':`Oseng kangkung|1 porsi|100|3|7|7;Oseng jamur|1 porsi|110|4|8|7;Oseng pare teri|1 porsi|120|8|8|6;Tumis jamur|1 porsi|100|4|8|6;Tumis kembang kol|1 porsi|90|3|9|5;Tumis kacang panjang|1 porsi|100|3|10|6;Tumis brokoli bawang putih|1 porsi|90|4|8|5;Tumis buncis wortel|1 porsi|90|3|11|4;Cah sawi putih|1 porsi|70|3|8|3;Capcay kuah|1 mangkuk|130|7|12|6;Sayur kare|1 mangkuk|250|8|18|16;Sayur gori|1 mangkuk|160|3|14|10;Sayur daun singkong santan|1 mangkuk|200|6|12|15;Gulai nangka|1 porsi|200|4|20|12;Gulai daun singkong|1 porsi|180|5|10|13;Sayur bobor|1 mangkuk|110|3|10|6;Lodeh tewel|1 mangkuk|180|4|16|11;Sayur kluwih|1 mangkuk|180|3|15|12;Sayur pakis|1 porsi|100|3|8|6;Pepes jamur|1 bungkus|90|4|8|5;Terong penyet|1 porsi|120|2|14|7;Terong crispy|1 porsi|220|3|20|14;Telur mata sapi|1 butir|110|6|.5|9;Telur kecap|1 butir|130|6|6|9;Telur bumbu bali|1 butir|140|7|5|10;Telur dadar padang|1 buah|220|9|10|16;Telur setengah matang|2 butir|140|12|1|10;Tahu isi sayur|2 buah|180|6|16|10;Tempe penyet|1 porsi|220|10|16|13;Tahu penyet|1 porsi|200|9|10|14;Perkedel tahu|2 buah|150|8|8|9;Lalapan tahu tempe|1 porsi|180|10|12|10`,
+'Nasi & karbo':`Nasi goreng pete|1 piring|430|10|58|18;Nasi goreng teri|1 piring|420|13|55|16;Nasi goreng sosis|1 piring|450|12|57|19;Nasi goreng kambing|1 piring|520|22|55|24;Nasi goreng babat|1 piring|470|16|55|20;Nasi goreng mawut|1 piring|460|13|60|18;Nasi goreng ikan asin|1 piring|440|14|56|18;Nasi bakar teri|1 bungkus|390|14|52|13;Nasi bogana|1 porsi|480|20|58|16;Nasi ulam|1 porsi|400|12|55|14;Nasi kari|1 piring|520|18|65|20;Nasi sambal telur|1 porsi|520|14|68|20;Nasi kebuli kambing|1 piring|620|26|68|26;Nasi mandi|1 piring|600|26|70|22;Nasi putih 100 g|100 g|130|2.4|28|.3`
+};
+for(const M of [D2,D3])for(const c in M)D[c]=(D[c]?D[c]+';':'')+M[c];
+for(const c in D)D[c].split(';').forEach(s=>{const a=s.trim().split('|');if(a.length>=6)FOODS.push([a[0],c,a[1],+a[2],+a[3],+a[4],+a[5]])});
+FOODS.push(
+ ['Gazpacho (sup tomat dingin)','Soto, sup & bakso','1 mangkuk (250 ml)',120,3,18,4],
+ ['Vichyssoise (sup kentang dingin)','Soto, sup & bakso','1 mangkuk (250 ml)',210,5,27,9],
+ ['Sup mentimun yogurt dingin','Soto, sup & bakso','1 mangkuk (250 ml)',130,6,16,5],
+ ['Borscht dingin (sup bit)','Soto, sup & bakso','1 mangkuk (250 ml)',150,5,23,4],
+ ['Es kopi gula aren','Kopi','1 gelas (250 ml)',190,4,30,6],
+ ['Cold brew tanpa gula','Kopi','1 gelas (250 ml)',5,.3,0,0],
+ ['Cold brew susu oat','Kopi','1 gelas (250 ml)',110,2,17,3],
+ ['Es kopi moka','Kopi','1 gelas (250 ml)',230,6,36,7],
+ ['Es kopi pandan','Kopi','1 gelas (250 ml)',210,4,32,7],
+ ['Teh serai hangat','Teh & matcha','1 cangkir (250 ml)',35,0,8,0],
+ ['Teh kayu manis hangat','Teh & matcha','1 cangkir (250 ml)',30,0,7,0],
+ ['Teh susu hangat','Teh & matcha','1 gelas (250 ml)',130,4,20,4],
+ ['Es teh leci','Teh & matcha','1 gelas (250 ml)',140,0,35,0],
+ ['Es teh stroberi','Teh & matcha','1 gelas (250 ml)',130,0,32,0],
+ ['Susu kunyit hangat (golden milk)','Susu & cokelat','1 gelas (250 ml)',180,8,22,7],
+ ['Es susu stroberi','Susu & cokelat','1 gelas (250 ml)',190,7,30,5],
+ ['Es cokelat mint','Susu & cokelat','1 gelas (250 ml)',260,6,40,9],
+ ['Es soda lemon','Es & minuman dingin','1 gelas (250 ml)',120,0,30,0]
+);
+const CATS=['Semua','Nasi & karbo','Ayam & bebek','Daging & jeroan','Seafood & ikan','Sayur, tahu & telur','Soto, sup & bakso','Mie & kwetiau','Lauk & hidangan','Western & modern','Asia (Jepang, Korea, Cina)','Kue & jajanan','Roti & kue modern','Camilan','Buah','Jus & smoothie','Kopi','Teh & matcha','Susu & cokelat','Es & minuman dingin','Jamu & jadul','Minuman kemasan','Minuman','Sambal & pelengkap','Makanan unik','Buatan sendiri'];
+const DRINK_CATS=['Minuman','Jus & smoothie','Kopi','Teh & matcha','Susu & cokelat','Es & minuman dingin','Jamu & jadul','Minuman kemasan','Minuman buatan sendiri'];
+const FOOD_CATS=['Semua',...CATS.filter(c=>c!=='Semua'&&c!=='Buatan sendiri'&&!DRINK_CATS.includes(c)),'Buatan sendiri'];
+const DRINK_MOVES={'Cendol':'Es & minuman dingin','Es campur':'Es & minuman dingin','Es teler':'Es & minuman dingin','Es doger':'Es & minuman dingin','Es durian':'Es & minuman dingin'};
+// [nama, MET]
+const CARDIO=[['Jalan santai',3.5],['Jalan cepat',4.3],['Jogging',7],['Lari (10 km/jam)',9.8],['Lari cepat (12 km/jam)',11.8],['Bersepeda santai',5.8],['Bersepeda cepat',8],['Renang',6],['Lompat tali',11],['HIIT',8],['Zumba / senam',6.5],['Yoga',2.8],['Pilates',3],['Naik tangga',8.8],['Futsal / sepak bola',7],['Basket',6.5],['Badminton',5.5],['Tenis',7.3],['Voli',4],['Tinju / sparring',7.8],['Dayung',7],['Hiking',6],['Menari',5],['Peregangan',2.3]];
+// [nama, MET, satuan repetisi]
+const STR=[['Bench press',6,'rep'],['Squat',6,'rep'],['Deadlift',6,'rep'],['Overhead press',5,'rep'],['Barbell row',6,'rep'],['Leg press',5,'rep'],['Lat pulldown',4.5,'rep'],['Pull-up',6,'rep'],['Biceps curl',4,'rep'],['Triceps pushdown',4,'rep'],['Lunges',5,'rep'],['Push-up',5,'rep'],['Sit-up',4.5,'rep'],['Plank',3.5,'detik']];
+const MEALS=['Sarapan','Makan siang','Makan malam','Camilan'];
+const ACT=[[1.2,'Jarang olahraga (kerja duduk)'],[1.375,'Ringan (1–3 kali/minggu)'],[1.55,'Sedang (3–5 kali/minggu)'],[1.725,'Aktif (6–7 kali/minggu)']];
+const GOALS=[[-500,'Turun berat badan'],[0,'Jaga berat badan'],[300,'Naik berat badan']];
+
+/* ---------- State ---------- */
+let S={profile:{set:false,gender:'m',age:25,h:170,w:70,act:1.375,goal:0},logs:{},custom:[]};
+const AUTH_KEY='kaloriku.accounts.v1';
+const defaultState=gender=>({profile:{set:false,name:'',gender:gender||'m',age:25,h:170,w:70,act:1.375,goal:0},logs:{},custom:[]});
+const normalizeState=(data,gender)=>{const base=defaultState(gender);if(!data||typeof data!=='object')return base;return Object.assign(base,data,{profile:Object.assign(base.profile,data.profile||{},{gender:gender||((data.profile||{}).gender)||'m'})})};
+let authData={users:[],activeEmail:''};
+try{const r=localStorage.getItem(AUTH_KEY);if(r){const parsed=JSON.parse(r);if(parsed&&Array.isArray(parsed.users))authData=parsed}}catch(e){}
+if(!authData.cleanedLegacyImport){
+  if(authData.users.length){const first=authData.users[0];first.data=defaultState(first.gender)}
+  authData.cleanedLegacyImport=true;
+  try{localStorage.setItem(AUTH_KEY,JSON.stringify(authData))}catch(e){}
+}
+let currentUser=null,authMode='login',authNotice='';
+const saveAuthStore=()=>{try{localStorage.setItem(AUTH_KEY,JSON.stringify(authData));return true}catch(e){toast('Gagal menyimpan akun. Periksa ruang penyimpanan browser.');return false}};
+const save=()=>{ens();if(!currentUser)return false;currentUser.data=S;return saveAuthStore()};
+const passwordHash=async(password,salt)=>{if(!crypto.subtle)throw new Error('Gunakan browser modern melalui HTTPS atau localhost agar password dapat diproses dengan aman.');const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},key,256);return btoa(String.fromCharCode.apply(null,Array.from(new Uint8Array(bits))))};
+const randomSalt=()=>crypto.getRandomValues(new Uint8Array(16));
+const encodeSalt=salt=>btoa(String.fromCharCode.apply(null,Array.from(salt)));
+const decodeSalt=salt=>Uint8Array.from(atob(salt),c=>c.charCodeAt(0));
+function renderAuth(message){
+  document.body.classList.add('auth-view');
+  $('#auth').hidden=false;$('#nav').hidden=true;$('#appShell').hidden=true;
+  const title=authMode==='register'?'Buat akun':authMode==='reset'?'Atur password baru':'Masuk ke KaloriKu';
+  const fields=authMode==='register'?`<label>Jenis kelamin<select id="authGender" required><option value="">Pilih jenis kelamin</option><option value="m">Laki-laki</option><option value="f">Perempuan</option></select></label>`:'';
+  const passwordFields=authMode==='reset'?`<label>Password baru<input id="authPassword" type="password" minlength="8" autocomplete="new-password" required></label><label>Ulangi password baru<input id="authConfirm" type="password" minlength="8" autocomplete="new-password" required></label>`:
+    `<label>Password<input id="authPassword" type="password" minlength="${authMode==='register'?8:1}" autocomplete="${authMode==='register'?'new-password':'current-password'}" required></label>${authMode==='register'?`<label>Ulangi password<input id="authConfirm" type="password" minlength="8" autocomplete="new-password" required></label>`:''}`;
+  const note=authMode==='reset'?'Password baru disimpan di browser ini. Email tidak dikirim.':'Data tersimpan di browser ini.';
+  $('#auth').innerHTML=`<div class="auth-space" aria-hidden="true"><div class="auth-orbit one"><i></i></div><div class="auth-orbit two"><i></i></div><div class="auth-orbit three"><i></i></div></div><section class="auth-card"><div class="logo">Kalori<b>Ku</b></div><h2>${title}</h2><p class="mut">${authMode==='reset'?'Masukkan email akun dan pilih password baru.':'Masuk untuk mulai mencatat kalori dan aktivitas harianmu.'}</p>
+    <form id="authForm" novalidate><label>Email<input id="authEmail" type="email" autocomplete="email" value="${esc(authNotice)}" required></label>${fields}${passwordFields}<p class="auth-error" id="authError" aria-live="polite">${esc(message||'')}</p><button class="btn" type="submit">${authMode==='register'?'Daftar':authMode==='reset'?'Simpan password baru':'Masuk'}</button></form>
+    ${authMode==='login'?`<button class="btn alt" type="button" data-auth-mode="reset">Lupa password?</button><div class="auth-links"><span class="mut">Belum punya akun? <button type="button" class="chip" data-auth-mode="register">Daftar</button></span><label class="chip auth-import" title="Pilih file cadangan KaloriKu">Impor data<input id="backupFile" class="vh" type="file" accept=".json,application/json" aria-label="Pilih file cadangan akun KaloriKu"></label></div>`:
+      `<p class="mut" style="text-align:center"><button type="button" class="chip" data-auth-mode="login">Kembali ke login</button>${authMode==='register'?` <button type="button" class="chip" data-auth-mode="reset">Lupa password?</button>`:''}</p>`}<p class="auth-note">${note}</p></section><footer class="auth-credit">Developed by <b>Ahmad Padilah</b></footer>`;
+}
+function showApp(){document.body.classList.remove('auth-view');$('#auth').hidden=true;$('#nav').hidden=false;$('#appShell').hidden=false}
+function activateAccount(user){
+  currentUser=user;S=normalizeState(user.data,user.gender);user.data=S;authData.activeEmail=user.email;
+  if(!saveAuthStore()){currentUser=null;return false}
+  showApp();go(location.hash.slice(1)||'beranda');return true;
+}
+function startApp(){
+  const active=authData.users.find(u=>u.email===authData.activeEmail);
+  if(active){currentUser=active;S=normalizeState(active.data,active.gender);showApp();go(location.hash.slice(1)||'beranda')}
+  else{authData.activeEmail='';renderAuth()}
+}
+function exportAccountBackup(){
+ if(!currentUser||!save())return;
+ const backup={format:'kaloriku-account-backup',version:1,account:{email:currentUser.email,gender:currentUser.gender,salt:currentUser.salt,hash:currentUser.hash,data:S}};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
+ const link=document.createElement('a');link.href=url;link.download=`kaloriku-backup-${day}.json`;link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast('Cadangan akun berhasil diunduh. Jangan bagikan file ini.');
+}
+async function importAccountBackup(file){
+ let backup;
+ try{backup=JSON.parse(await file.text())}catch(e){throw new Error('File cadangan tidak dapat dibaca sebagai JSON.')}
+ const a=backup&&backup.account;
+ if(!backup||backup.format!=='kaloriku-account-backup'||backup.version!==1||!a||typeof a!=='object')throw new Error('Format file bukan cadangan akun KaloriKu yang didukung.');
+ const email=typeof a.email==='string'?a.email.trim().toLowerCase():'';
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!['m','f'].includes(a.gender)||typeof a.salt!=='string'||typeof a.hash!=='string'||!a.data||typeof a.data!=='object'||!a.data.profile||typeof a.data.profile!=='object'||!a.data.logs||typeof a.data.logs!=='object'||!Array.isArray(a.data.custom))throw new Error('Data akun pada file cadangan tidak lengkap atau tidak valid.');
+ let salt;
+ try{salt=decodeSalt(a.salt)}catch(e){throw new Error('Data keamanan akun pada cadangan tidak valid.')}
+ if(salt.length!==16||!/^[A-Za-z0-9+/]{40,48}={0,2}$/.test(a.hash))throw new Error('Data keamanan akun pada cadangan tidak valid.');
+ if(authData.users.some(u=>u.email===email))throw new Error('Akun dengan email ini sudah ada di browser baru. Keluar lalu gunakan akun yang ada, atau hapus data akun baru terlebih dahulu.');
+ const user={email,gender:a.gender,salt:a.salt,hash:a.hash,data:normalizeState(a.data,a.gender)};
+ const oldActive=authData.activeEmail;
+ authData.users.push(user);authData.activeEmail=email;
+ if(!activateAccount(user)){authData.users.pop();authData.activeEmail=oldActive;saveAuthStore();throw new Error('Cadangan gagal disimpan ke browser.')}
+ toast('Akun dan data lama berhasil dipindahkan.');
+}
+async function submitAuth(event){
+  if(event.target.id!=='authForm')return;
+  event.preventDefault();
+  const email=$('#authEmail').value.trim().toLowerCase(),password=$('#authPassword').value;
+  const error=$('#authError');
+  if(!email||!$('#authEmail').checkValidity()){error.textContent='Masukkan alamat email yang valid.';return}
+  try{
+    if(authMode==='register'){
+      const gender=$('#authGender').value,confirm=$('#authConfirm').value;
+      if(!gender){error.textContent='Pilih jenis kelamin.';return}
+      if(password.length<8){error.textContent='Password minimal 8 karakter.';return}
+      if(password!==confirm){error.textContent='Password dan konfirmasi tidak sama.';return}
+      if(authData.users.some(u=>u.email===email)){error.textContent='Email ini sudah terdaftar. Silakan masuk.';return}
+      const salt=randomSalt(),hash=await passwordHash(password,salt);
+      const user={email,gender,salt:encodeSalt(salt),hash,data:defaultState(gender)};
+      authData.users.push(user);authData.activeEmail=email;
+      if(!saveAuthStore()){authData.users.pop();authData.activeEmail='';return}
+      activateAccount(user);return;
+    }
+    if(authMode==='reset'){
+      if(password.length<8){error.textContent='Password baru minimal 8 karakter.';return}
+      if(password!==$('#authConfirm').value){error.textContent='Password dan konfirmasi tidak sama.';return}
+      const user=authData.users.find(u=>u.email===email);
+      if(!user){error.textContent='Email tidak ditemukan di browser ini.';return}
+      const oldSalt=user.salt,oldHash=user.hash,newSalt=randomSalt();
+      user.salt=encodeSalt(newSalt);user.hash=await passwordHash(password,newSalt);
+      if(!saveAuthStore()){user.salt=oldSalt;user.hash=oldHash;return}
+      authMode='login';authNotice=email;renderAuth('Password diperbarui di browser ini. Tidak ada email verifikasi yang dikirim.');return;
+    }
+    if(!password){error.textContent='Masukkan password.';return}
+    const user=authData.users.find(u=>u.email===email);
+    if(!user){error.textContent='Email atau password salah.';return}
+    const hash=await passwordHash(password,decodeSalt(user.salt));
+    if(hash!==user.hash){error.textContent='Email atau password salah.';return}
+    authData.activeEmail=email;
+    if(saveAuthStore())activateAccount(user);
+  }catch(e){error.textContent=e&&e.message?e.message:'Terjadi kesalahan saat memproses akun.'}
+}
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const TODAY=iso(new Date());let day=TODAY,scene='beranda',cat='Semua',foodTab='food',q='',exTab='cardio',cur=null;
+const peek=d=>S.logs[d]||{food:[],ex:[]};
+const L=d=>S.logs[d]||(S.logs[d]={food:[],ex:[]});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function totals(d){const l=peek(d),t={eat:0,p:0,c:0,f:0,sg:0,burn:0};l.food.forEach(x=>{t.eat+=x.kcal;t.p+=x.p;t.c+=x.c;t.f+=x.f;t.sg+=x.sg||0});l.ex.forEach(x=>t.burn+=x.kcal);return t}
+function plan(){const p=S.profile,bmr=10*p.w+6.25*p.h-5*p.age+(p.gender==='m'?5:-161),tdee=bmr*p.act,goal=Math.max(1000,Math.round((tdee+p.goal)/10)*10),prot=r0(p.w*1.6),fat=r0(goal*.25/9),carb=Math.max(0,r0((goal-prot*4-fat*9)/4));return{bmr:r0(bmr),tdee:r0(tdee),goal,prot,fat,carb}}
+const allFoods=()=>FOODS.map(f=>DRINK_MOVES[f[0]]?[f[0],DRINK_MOVES[f[0]],...f.slice(2)]:f).concat(S.custom.map(c=>[c.n,c.type==='drink'?'Minuman buatan sendiri':'Buatan sendiri',c.u,c.k,c.p,c.c,c.f]));
+const fmtDay=d=>d===TODAY?'Hari ini':new Date(d+'T12:00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2000)}
+const shift=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return iso(x)};
+
+/* ---------- Scenes ---------- */
+const NAV=[['beranda','🏠','Beranda'],['makan','🍛','Makan'],['scan','📷','Scan'],['olahraga','🏋️','Olahraga'],['riwayat','📈','Riwayat'],['profil','👤','Profil']];
+function go(s){if(!NAV.some(n=>n[0]===s))s='beranda';if(scene==='scan'&&s!=='scan'){stopCamera();cameraAttempted=false}scene=s;$$('.scene').forEach(e=>e.hidden=e.id!=='s-'+s);
+  $('#nav').innerHTML=NAV.map(n=>`<button class="${n[0]===s?'on':''}" data-a="go" data-v="${n[0]}" ${n[0]===s?'aria-current="page"':''}><span>${n[1]}</span>${n[2]}</button>`).join('');
+  if(location.hash!=='#'+s)location.hash=s;window.scrollTo(0,0);render()}
+function render(){$('#dlabel').textContent=fmtDay(day);alerts();({beranda:home,makan:foodScene,scan:scanScene,olahraga:exScene,riwayat:hist,profil:profile})[scene]()}
+
+function home(){
+  const t=totals(day),P=plan(),l=peek(day),left=P.goal-t.eat+t.burn,pct=Math.min(1,t.eat/(P.goal+t.burn||1)),C=2*Math.PI*52;
+  const mac=(n,v,g,c)=>`<div><div style="display:flex;justify-content:space-between"><b>${n}</b><span class="mut">${r0(v)} / ${g} g</span></div><div class="bar"><i style="width:${Math.min(100,v/g*100)}%;background:${c}"></i></div></div>`;
+  const food=MEALS.map(m=>{const it=l.food.filter(x=>x.meal===m);if(!it.length)return'';
+    return`<h3 style="margin-top:12px">${m} <span class="mut">· ${r0(it.reduce((a,x)=>a+x.kcal,0))} kkal</span></h3>`+it.map(x=>`<div class="item"><div class="n"><b>${esc(x.name)}</b><span class="mut">${x.qty}× ${esc(x.unit)} · P ${r1(x.p)} K ${r1(x.c)} L ${r1(x.f)}</span></div><span class="kc">${r0(x.kcal)}</span><button class="btn alt sm" data-a="delFood" data-v="${x.id}" aria-label="Hapus ${esc(x.name)}">✕</button></div>`).join('')}).join('');
+  const ex=l.ex.map(x=>`<div class="item"><div class="n"><b>${esc(x.name)}</b><span class="mut">${esc(x.detail)}</span></div><span class="kc" style="color:var(--ex)">−${r0(x.kcal)}</span><button class="btn alt sm" data-a="delEx" data-v="${x.id}" aria-label="Hapus ${esc(x.name)}">✕</button></div>`).join('');
+  $('#s-beranda').innerHTML=(S.profile.set?'':`<div class="card" style="border-color:var(--pri)"><b>Atur target kalorimu dulu.</b> <span class="mut">Saat ini memakai data contoh.</span><div style="margin-top:8px"><button class="btn sm" data-a="go" data-v="profil">Isi profil</button></div></div>`)+
+  `<div class="card hero"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="${left<0?'var(--bad)':'var(--food)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="transition:stroke-dashoffset .6s"/></svg><div><strong>${r0(Math.abs(left))}</strong><span class="mut">${left<0?'kkal berlebih':'kkal tersisa'}</span></div></div>
+  <div class="stats"><div><span>Target harian</span><b>${P.goal}</b></div><div><span>Makanan</span><b style="color:var(--food)">+${r0(t.eat)}</b></div><div><span>Olahraga</span><b style="color:var(--ex)">−${r0(t.burn)}</b></div></div></div>
+  <div class="card"><h3>Makronutrien</h3>${mac('Protein',t.p,P.prot,'var(--pri)')}${mac('Karbohidrat',t.c,P.carb,'var(--food)')}${mac('Lemak',t.f,P.fat,'var(--ex)')}${mac('Gula (perkiraan)',t.sg,50,t.sg>50?'var(--bad)':'var(--food)')}</div>
+  <div class="grid2" style="margin-top:14px"><button class="btn food" data-a="go" data-v="makan">+ Catat makanan</button><button class="btn ex" data-a="go" data-v="olahraga">+ Catat olahraga</button></div>
+  <div class="card"><h2>Makanan</h2>${food||'<p class="mut">Belum ada makanan. Tambahkan dari menu Makan.</p>'}</div>
+  <div class="card"><h2>Olahraga</h2>${ex||'<p class="mut">Belum ada olahraga hari ini.</p>'}</div>`}
+
+function foodScene(){
+  const isDrink=foodTab==='drink',cats=isDrink?['Semua',...DRINK_CATS]:FOOD_CATS;
+  $('#s-makan').innerHTML=`<div class="card"><h2>${isDrink?'Cari minuman':'Cari makanan'}</h2><div class="tabs" role="tablist" aria-label="Jenis konsumsi"><button class="${isDrink?'':'on'}" role="tab" aria-selected="${!isDrink}" data-a="foodTab" data-v="food">🍲 Makanan</button><button class="${isDrink?'on':''}" role="tab" aria-selected="${isDrink}" data-a="foodTab" data-v="drink">🥤 Minuman</button></div><input id="q" type="search" placeholder="${isDrink?'Cari kopi, teh, jus, minuman dingin…':'Cari nasi, ayam, sup, camilan…'}" value="${esc(q)}" aria-label="${isDrink?'Cari minuman':'Cari makanan'}" style="margin-top:12px"><div class="chips" style="margin-top:8px">${cats.map(c=>`<button class="chip ${c===cat?'on':''}" data-a="cat" data-v="${c}">${c}</button>`).join('')}</div><div id="flist"></div><div style="margin-top:12px"><button class="btn alt" data-a="openCustom">${isDrink?'+ Tambah minuman sendiri':'+ Tambah makanan sendiri'}</button></div></div>`;
+  flist()}
+function flist(){const A=allFoods(),rows=A.map((f,i)=>[f,i]).filter(([f])=>(foodTab==='drink'?DRINK_CATS.includes(f[1]):!DRINK_CATS.includes(f[1]))&&(cat==='Semua'||f[1]===cat)&&(f[0]+' '+f[1]).toLowerCase().includes(q.toLowerCase()));
+  $('#flist').innerHTML=rows.length?rows.map(([f,i])=>`<div class="item"><div class="n"><b>${esc(f[0])}</b><span class="mut">${esc(f[2])} · <span class="tag">${f[1]}</span></span></div><span class="kc">${f[3]} kkal</span><button class="btn food sm" data-a="openFood" data-v="${i}" aria-label="Tambah ${esc(f[0])}">Tambah</button>${i>=FOODS.length?`<button class="btn alt sm" data-a="delCustom" data-v="${i-FOODS.length}" aria-label="Hapus ${esc(f[0])} dari daftar">🗑</button>`:''}</div>`).join(''):'<p class="mut">Tidak ada hasil. Coba kata lain atau buat makanan sendiri.</p>'}
+
+function exScene(){
+  const l=peek(day),w=S.profile.w;
+  const form=exTab==='cardio'?
+  `<label>Aktivitas<select id="ca">${CARDIO.map((c,i)=>`<option value="${i}">${c[0]} (MET ${c[1]})</option>`).join('')}</select></label>
+   <label>Durasi (menit)<input id="cm" type="number" min="1" max="600" value="30" inputmode="numeric"></label>
+   <div class="chips">${[15,30,45,60,90].map(m=>`<button class="chip" data-a="dur" data-v="${m}">${m} mnt</button>`).join('')}</div>
+   <p class="mut">Perkiraan: <b id="est" style="color:var(--ex)">0</b> kkal terbakar (berat ${w} kg)</p><button class="btn ex" data-a="addCardio">Simpan olahraga</button>`:
+  `<label>Gerakan<select id="sa">${STR.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('')}</select></label>
+   <div class="grid2"><label>Jumlah set<input id="ss" type="number" min="1" max="30" value="3" inputmode="numeric"></label>
+   <label><span id="rl">Repetisi per set</span><input id="sr" type="number" min="1" max="999" value="10" inputmode="numeric"></label></div>
+   <label id="wl">Beban (kg, 0 jika tanpa beban)<input id="sw" type="number" min="0" max="500" step="0.5" value="20" inputmode="decimal"></label>
+   <p class="mut">Total volume: <b id="vol">0</b> · perkiraan <b id="est" style="color:var(--ex)">0</b> kkal (termasuk jeda antar set)</p><button class="btn ex" data-a="addStr">Simpan set</button>`;
+  const list=l.ex.map(x=>`<div class="item"><div class="n"><b>${esc(x.name)}</b><span class="mut">${esc(x.detail)}</span></div><span class="kc" style="color:var(--ex)">−${r0(x.kcal)}</span><button class="btn alt sm" data-a="delEx" data-v="${x.id}" aria-label="Hapus ${esc(x.name)}">✕</button></div>`).join('');
+  $('#s-olahraga').innerHTML=`<div class="card"><h2>Catat olahraga</h2><div class="tabs" role="tablist"><button class="${exTab==='cardio'?'on':''}" data-a="tab" data-v="cardio">Kardio & olahraga</button><button class="${exTab==='str'?'on':''}" data-a="tab" data-v="str">Angkat beban</button></div><div style="margin-top:14px">${form}</div></div>
+  <div class="card"><h3>Aktivitas ${fmtDay(day).toLowerCase()}</h3>${list||'<p class="mut">Belum ada. Catat sesi pertamamu di atas.</p>'}</div>`;
+  est()}
+function est(){const w=S.profile.w;if(!$('#est'))return;
+  if(exTab==='cardio'){const m=+$('#cm').value||0;$('#est').textContent=r0(CARDIO[$('#ca').value][1]*w*m/60)}
+  else{const e=STR[$('#sa').value],s=+$('#ss').value||0,r=+$('#sr').value||0,k=+$('#sw').value||0,sec=e[2]==='detik';
+    $('#rl').textContent=sec?'Durasi per set (detik)':'Repetisi per set';$('#wl').style.display=sec?'none':'';
+    const min=s*((sec?r:r*3)+45)/60;$('#vol').textContent=sec?`${s*r} detik`:`${r0(s*r*k)} kg (${s}×${r}${k?' @ '+k+' kg':''})`;$('#est').textContent=r0(e[1]*w*min/60)}}
+
+function hist(){
+  const days=[...Array(7)].map((_,i)=>shift(day,i-6)),T=days.map(totals),P=plan(),mx=Math.max(P.goal,...T.map(t=>Math.max(t.eat,t.burn)))||1;
+  const logged=T.filter(t=>t.eat>0),avg=logged.length?r0(logged.reduce((a,t)=>a+t.eat,0)/logged.length):0;
+  $('#s-riwayat').innerHTML=`<div class="card"><h2>7 hari terakhir</h2><div class="chart">${days.map((d,i)=>`<button data-a="pickDay" data-v="${d}" aria-label="${fmtDay(d)}: makan ${r0(T[i].eat)}, olahraga ${r0(T[i].burn)} kkal"><div class="cols"><i style="height:${T[i].eat/mx*100}%;background:var(--food)"></i><i style="height:${T[i].burn/mx*100}%;background:var(--ex)"></i></div>${new Date(d+'T12:00:00').toLocaleDateString('id-ID',{weekday:'short'})}</button>`).join('')}</div>
+  <p class="mut"><span style="color:var(--food)">■</span> makan &nbsp;<span style="color:var(--ex)">■</span> olahraga &nbsp;· rata-rata asupan ${avg} kkal (target ${P.goal})</p></div>
+  <div class="card"><h3>Rincian</h3>${days.slice().reverse().map(d=>{const t=totals(d),n=peek(d);return`<div class="item"><div class="n"><b>${fmtDay(d)}</b><span class="mut">${n.food.length} makanan · ${n.ex.length} olahraga</span></div><span class="kc">+${r0(t.eat)} / −${r0(t.burn)}</span><button class="btn alt sm" data-a="pickDay" data-v="${d}">Buka</button></div>`}).join('')}</div>`}
+
+function profile(){
+  const p=S.profile,P=plan(),opt=(a,v)=>a.map(x=>`<option value="${x[0]}" ${x[0]==v?'selected':''}>${x[1]}</option>`).join('');
+  $('#s-profil').innerHTML=`<div class="card"><h3>Akun</h3><p class="mut">${esc(currentUser.email)} · data tersimpan di browser ini saja</p></div><div class="card"><h2>Profil & target</h2>
+  <div class="grid2"><label>Nama<input data-p="name" type="text" maxlength="60" autocomplete="name" placeholder="Nama kamu" value="${esc(p.name||'')}"></label><label>Usia<input data-p="age" type="number" min="12" max="100" value="${p.age}"></label>
+  <label>Tinggi (cm)<input data-p="h" type="number" min="100" max="230" value="${p.h}"></label><label>Berat (kg)<input data-p="w" type="number" min="30" max="250" step="0.1" value="${p.w}"></label><label>Berat target (kg)<input data-p="tw" type="number" min="30" max="250" step="0.1" value="${p.tw||''}"></label></div>
+  <label>Aktivitas harian<select data-p="act">${opt(ACT,p.act)}</select></label><label>Tujuan<select data-p="goal">${opt(GOALS,p.goal)}</select></label>
+  <div id="pres"></div><p class="mut">Perubahan profil tersimpan otomatis.</p><button class="btn" data-a="saveProfile">Simpan profil</button></div>
+  <div class="card"><h3>Data</h3><p class="mut">Data tersimpan di browser ini saja. Untuk memindahkan akun dari file HTML lama ke server lokal, ekspor cadangan dari sini lalu impor di halaman login server baru.</p><p class="mut">File cadangan berisi profil, catatan, dan hash password. Simpan secara pribadi dan jangan dibagikan.</p><div class="grid2"><button class="btn alt" data-a="exportBackup">Ekspor akun &amp; data</button><button class="btn bad" data-a="reset" id="rst">Hapus semua data</button></div></div>`;pres()}
+function pres(){const P=plan();$('#pres').innerHTML=`<div class="stats" style="margin-top:6px"><div><span>BMR (kalori istirahat)</span><b>${P.bmr}</b></div><div><span>TDEE (kebutuhan harian)</span><b>${P.tdee}</b></div><div><span>Target kalori</span><b style="color:var(--pri)">${P.goal}</b></div><div><span>Protein / Karbo / Lemak</span><b>${P.prot} / ${P.carb} / ${P.fat} g</b></div></div>`}
+
+/* ---------- Riwayat, berat badan, rekap, notifikasi ---------- */
+const ens=()=>{S.weights=S.weights||[];S.dis=S.dis||{};S.seen=S.seen||{}};
+const SGC={'Minuman':.85,'Jus & smoothie':.8,'Kopi':.7,'Teh & matcha':.85,'Susu & cokelat':.7,'Es & minuman dingin':.85,'Jamu & jadul':.85,'Minuman kemasan':.95,'Kue & jajanan':.5,'Roti & kue modern':.45,'Camilan':.3,'Buah':.75,'Sambal & pelengkap':.5};
+const sugarOf=(cat,c,name)=>c*(SGC[cat]!==undefined?SGC[cat]:/(^|\s)(es|teh|kopi|jus|susu|boba|soda|cola|sirup|smoothie)(\s|$)/i.test(name)?.8:/manis|gula|kecap|madu|cokelat|teriyaki|saus/i.test(name)?.25:.06);
+const ML=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const mon=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)};
+const rng=(a,b)=>{const o=[];for(let d=a;d<=b;d=shift(d,1))o.push(d);return o};
+const mShift=(m,n)=>{const x=new Date(+m.slice(0,4),+m.slice(5)-1+n,1);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')};
+const allDates=()=>Object.keys(S.logs).filter(d=>peek(d).food.length||peek(d).ex.length).sort();
+const wkLabel=w=>{const e=shift(w,6),f=d=>(+d.slice(8))+' '+ML[+d.slice(5,7)-1];return f(w)+' – '+f(e)+' '+e.slice(0,4)};
+const bmiCat=b=>b<17?'sangat kurus':b<18.5?'kurus':b<=25?'normal':b<=27?'gemuk':'obesitas';
+let hTab='cal',per='w7',wk=null,curAl=[];
+
+function alerts(){
+ const el=$('#alerts');if(!el)return;ens();
+ const P=plan(),t=totals(day),l=peek(day),hr=new Date().getHours(),past=day<TODAY||hr>=20,L2=[],mf=S.profile.gender==='m'?1500:1200;
+ const add=(k,type,title,text,btn)=>{if(!S.dis[k])L2.push({k,type,title,text,btn})};
+ const sg=r0(t.sg);
+ if(t.sg>50)add(day+':sg','warn','Gula terlalu tinggi',`Perkiraan gula hari ini ${sg} g. Anjuran WHO di bawah 50 g per hari (idealnya sekitar 25 g). Kurangi minuman manis, kue, dan makanan bersaus manis.`);
+ else if(t.sg>25)add(day+':sg2','info','Gula mulai tinggi',`Perkiraan gula hari ini ${sg} g, mendekati batas 50 g. Pilih air putih atau teh tanpa gula untuk sisa hari.`);
+ if(t.f>P.fat*1.25&&t.f>40)add(day+':ft','warn','Lemak berlebih',`Lemak hari ini ${r0(t.f)} g, target sekitar ${P.fat} g. Kurangi gorengan, santan kental, dan makanan berminyak.`);
+ if(t.eat>(P.goal+t.burn)*1.1)add(day+':kc','warn','Kalori melebihi target',`Asupan ${r0(t.eat)} kkal, batas hari ini sekitar ${r0(P.goal+t.burn)} kkal (target ditambah olahraga).`);
+ if(past&&t.eat>0&&t.eat<mf)add(day+':lo','warn','Makan terlalu sedikit',`Asupanmu baru ${r0(t.eat)} kkal. Makan di bawah ${mf} kkal per hari tanpa pengawasan dokter bisa membuat lemas dan menurunkan massa otot.`);
+ if(past&&t.eat>0&&t.p<P.prot*.6)add(day+':pr','info','Protein kurang',`Protein ${r0(t.p)} g dari target ${P.prot} g. Tambah telur, ikan, ayam, tempe, atau tahu.`);
+ const fr=l.food.filter(x=>/goreng|gorengan|crispy|tepung|krispi|kremes/i.test(x.name)).length;
+ if(fr>=3)add(day+':fr','warn','Banyak makanan goreng',`${fr} makanan goreng tercatat hari ini. Selingi dengan makanan rebus, kukus, atau panggang.`);
+ if([0,1,2].every(i=>totals(shift(day,-i)).sg>50))add(day+':sg3','warn','Gula tinggi 3 hari berturut-turut','Kebiasaan ini meningkatkan risiko kenaikan berat badan dan diabetes tipe 2. Coba kurangi minuman manis mulai hari ini.');
+ const W=S.weights.slice().sort((a,b)=>a.d<b.d?-1:1);
+ if(W.length>=2){const a=W[W.length-2],b=W[W.length-1],dd=(new Date(b.d)-new Date(a.d))/864e5;if(dd>=5&&dd<=21){const wc=(b.kg-a.kg)/dd*7,pc=wc/a.kg*100;
+  if(pc<-1)add('wl:'+b.d,'warn','Berat turun terlalu cepat',`Turun ${r1(-wc)} kg per minggu. Laju aman sekitar 0,5 sampai 1% berat badan per minggu.`);
+  else if(pc>1&&S.profile.goal<=0)add('wg:'+b.d,'info','Berat naik cepat',`Naik ${r1(wc)} kg per minggu, padahal tujuanmu ${S.profile.goal<0?'menurunkan':'menjaga'} berat badan.`)}}
+ if(day===TODAY){
+  const has=m=>l.food.some(x=>x.meal===m),cb=['Catat makanan','go','makan'];
+  if(hr>=10&&!has('Sarapan'))add(day+':m1','info','Belum catat sarapan','Catat makananmu agar rekap hari ini akurat.',cb);
+  if(hr>=14&&!has('Makan siang'))add(day+':m2','info','Belum catat makan siang','Catat makan siangmu agar hitungan kalori tidak meleset.',cb);
+  if(hr>=20&&!has('Makan malam'))add(day+':m3','info','Belum catat makan malam','Catat makan malammu sebelum tidur.',cb);
+  const lw=W.length?W[W.length-1].d:'';
+  if(S.profile.set&&(!lw||lw<shift(TODAY,-7)))add('wt:'+mon(TODAY),'info','Waktunya timbang berat badan',lw?`Terakhir ditimbang ${fmtDay(lw)}. Timbang seminggu sekali, pagi hari sebelum makan.`:'Catat berat badan pertamamu supaya grafik perkembangan bisa dibuat.',['Catat berat','openWt','']);
+  const pw=shift(mon(TODAY),-7);
+  if(rng(pw,shift(pw,6)).some(d=>S.logs[d]&&(S.logs[d].food.length||S.logs[d].ex.length))&&!S.seen['rk:'+pw])add('rk:'+pw,'info','Rekap minggu lalu sudah siap',`Lihat ringkasan ${wkLabel(pw)}.`,['Lihat rekap','openRk',pw]);
+ }
+ L2.sort((a,b)=>(a.type==='warn'?0:1)-(b.type==='warn'?0:1));
+ curAl=L2;
+ el.innerHTML=L2.slice(0,4).map(a=>`<div class='al ${a.type}' role='status'><div class='t'><b>${esc(a.title)}</b><span class='mut'>${esc(a.text)}</span>${a.btn?`<div style='margin-top:6px'><button class='btn sm' data-a='${a.btn[1]}' data-v='${esc(a.btn[2]||'')}'>${a.btn[0]}</button></div>`:''}</div><button class='btn alt sm' data-a='dis' data-v='${esc(a.k)}' aria-label='Tutup notifikasi'>✕</button></div>`).join('')+(L2.length>1?`<div style='text-align:right;margin-top:6px'><button class='btn alt sm' data-a='disAll'>Tutup semua notifikasi</button></div>`:'')}
+
+function hist(){
+ ens();
+ $('#s-riwayat').innerHTML=`<div class='tabs' style='margin-top:14px'>${[['cal','Kalori'],['wt','Berat badan'],['rk','Rekap mingguan']].map(t=>`<button class='${hTab===t[0]?'on':''}' data-a='hTab' data-v='${t[0]}'>${t[1]}</button>`).join('')}</div><div id='hbody'></div>`;
+ ({cal:histCal,wt:histWt,rk:histRk})[hTab]()}
+
+function histCal(){
+ const P=plan(),B=[];let n=0,sE=0,sB=0,sS=0,sP=0,title;
+ const add=t=>{if(t.eat>0||t.burn>0){n++;sE+=t.eat;sB+=t.burn;sS+=t.sg;sP+=t.p}};
+ if(per==='w7'||per==='d30'){const N=per==='w7'?7:30;title=N+' hari terakhir';
+  for(let i=N-1;i>=0;i--){const d=shift(day,-i),t=totals(d);add(t);B.push({l:N===7?new Date(d+'T12:00:00').toLocaleDateString('id-ID',{weekday:'short'}):d.slice(8),e:t.eat,b:t.burn,d})}}
+ else{const end=day.slice(0,7),ds=allDates(),start=per==='y1'?mShift(end,-11):(ds.length&&ds[0].slice(0,7)<end?ds[0].slice(0,7):end);
+  title=per==='y1'?'12 bulan terakhir (rata-rata per hari tercatat)':'Sepanjang waktu (rata-rata per hari tercatat)';
+  for(let m=start;m<=end;m=mShift(m,1)){let e=0,b=0,c=0;for(let k=1;k<=31;k++){const t=totals(m+'-'+String(k).padStart(2,'0'));if(t.eat>0||t.burn>0){c++;e+=t.eat;b+=t.burn;add(t)}}
+   B.push({l:ML[+m.slice(5)-1]+(per==='all'||m.slice(5)==='01'?' '+m.slice(2,4):''),e:c?e/c:0,b:c?b/c:0})}}
+ const mx=Math.max(P.goal,...B.map(x=>x.e),...B.map(x=>x.b))||1,first=allDates()[0];
+ $('#hbody').innerHTML=`<div class='chips' style='margin-top:12px'>${[['w7','7 hari'],['d30','30 hari'],['y1','1 tahun'],['all','Semua']].map(x=>`<button class='chip ${per===x[0]?'on':''}' data-a='per' data-v='${x[0]}'>${x[1]}</button>`).join('')}</div>
+ <div class='card' style='margin-top:4px'><h2>${title}</h2><div class='chart'>${B.map(x=>`<button ${x.d?`data-a='pickDay' data-v='${x.d}'`:"tabindex='-1'"} aria-label='${esc(x.l)}: ${r0(x.e)} kkal makan, ${r0(x.b)} kkal olahraga'><div class='cols'><i style='height:${x.e/mx*100}%;background:var(--food)'></i><i style='height:${x.b/mx*100}%;background:var(--ex)'></i></div>${esc(x.l)}</button>`).join('')}</div>
+ <p class='mut'><span style='color:var(--food)'>■</span> makan &nbsp;<span style='color:var(--ex)'>■</span> olahraga &nbsp;· target ${P.goal} kkal</p>
+ <div class='sg'><div><b>${n}</b>hari tercatat</div><div><b>${n?r0(sE/n):0}</b>kkal masuk per hari</div><div><b>${n?r0(sB/n):0}</b>kkal terbakar per hari</div><div><b>${n?r0(sS/n):0} g</b>gula per hari</div><div><b>${n?r0(sP/n):0} g</b>protein per hari</div><div><b>${r0(sE).toLocaleString('id-ID')}</b>total kkal masuk</div></div>
+ <p class='mut'>${first?`Datamu tersimpan sejak ${new Date(first+'T12:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})} dan tidak dihapus otomatis.`:'Belum ada data. Mulai catat makananmu.'}</p></div>
+ ${per==='w7'?`<div class='card'><h3>Rincian</h3>${B.slice().reverse().map(x=>{const t=totals(x.d),c=peek(x.d);return`<div class='item'><div class='n'><b>${fmtDay(x.d)}</b><span class='mut'>${c.food.length} makanan · ${c.ex.length} olahraga</span></div><span class='kc'>+${r0(t.eat)} / −${r0(t.burn)}</span><button class='btn alt sm' data-a='pickDay' data-v='${x.d}'>Buka</button></div>`}).join('')}</div>`:''}`}
+
+function histWt(){
+ const p=S.profile,W=S.weights.slice().sort((a,b)=>a.d<b.d?-1:1),last=W[W.length-1],first=W[0];
+ let chart='<p class="mut">Catat minimal 2 kali untuk melihat grafik perkembangan.</p>';
+ if(W.length>=2){const X0=44,X1=590,Y0=14,Y1=186,T=d=>new Date(d+'T12:00:00').getTime(),t0=T(first.d),t1=T(last.d),vals=W.map(x=>x.kg).concat(p.tw?[p.tw]:[]),lo=Math.floor(Math.min(...vals)-1),hi=Math.ceil(Math.max(...vals)+1),sx=d=>(X0+(T(d)-t0)/(t1-t0||1)*(X1-X0)).toFixed(1),sy=k=>(Y1-(k-lo)/(hi-lo)*(Y1-Y0)).toFixed(1),pts=W.map(x=>sx(x.d)+','+sy(x.kg)).join(' ');
+  chart=`<svg viewBox='0 0 600 220' role='img' aria-label='Grafik berat badan dari ${r1(first.kg)} ke ${r1(last.kg)} kg' style='width:100%;height:auto'><line x1='${X0}' y1='${Y1}' x2='${X1}' y2='${Y1}' stroke='var(--line)'/><line x1='${X0}' y1='${Y0}' x2='${X0}' y2='${Y1}' stroke='var(--line)'/><text x='${X0-6}' y='${Y0+4}' text-anchor='end' font-size='12' fill='var(--mut)'>${hi}</text><text x='${X0-6}' y='${Y1}' text-anchor='end' font-size='12' fill='var(--mut)'>${lo}</text>${p.tw?`<line x1='${X0}' y1='${sy(p.tw)}' x2='${X1}' y2='${sy(p.tw)}' stroke='var(--ex)' stroke-dasharray='6 5'/><text x='${X1}' y='${sy(p.tw)-6}' text-anchor='end' font-size='12' fill='var(--ex)'>Target ${p.tw} kg</text>`:''}<polyline points='${pts}' fill='none' stroke='var(--pri)' stroke-width='3' stroke-linejoin='round'/>${W.map(x=>`<circle cx='${sx(x.d)}' cy='${sy(x.kg)}' r='4.5' fill='var(--pri)'/>`).join('')}<text x='${X0}' y='212' font-size='12' fill='var(--mut)'>${fmtDay(first.d)}</text><text x='${X1}' y='212' text-anchor='end' font-size='12' fill='var(--mut)'>${fmtDay(last.d)}</text></svg>`}
+ const ch=last?last.kg-first.kg:0,span=last?(new Date(last.d)-new Date(first.d))/864e5:0,rate=span>=7?ch/span*7:null,bmi=last&&p.h?last.kg/((p.h/100)**2):0;
+ let prog='Isi berat target di menu Profil agar garis target tampil.';
+ if(p.tw&&last){const left=last.kg-p.tw;prog=Math.abs(left)<.1?'Target tercapai.':left>0?`Sisa ${r1(left)} kg untuk turun ke target.`:`Sisa ${r1(-left)} kg untuk naik ke target.`}
+ const gl=(GOALS.find(g=>g[0]==p.goal)||[0,'Jaga berat badan'])[1];
+ $('#hbody').innerHTML=`<div class='card'><h3>Catat berat badan</h3><div class='grid2'><label>Tanggal<input id='wdate' type='date' value='${day}' max='${TODAY}'></label><label>Berat (kg)<input id='wkg' type='number' step='0.1' min='20' max='400' value='${last?last.kg:p.w}' inputmode='decimal'></label></div><button class='btn' data-a='addW'>Simpan berat</button><p class='mut' style='margin-bottom:0'>Tujuanmu: ${gl}. Timbang seminggu sekali, pagi hari sebelum makan.</p></div>
+ <div class='card'><h2>Perkembangan berat badan</h2>${chart}${last?`<div class='sg'><div><b>${r1(first.kg)} kg</b>berat awal</div><div><b>${r1(last.kg)} kg</b>berat terakhir</div><div><b>${ch>0?'+':''}${r1(ch)} kg</b>perubahan total</div>${rate!==null?`<div><b>${rate>0?'+':''}${r1(rate)} kg</b>per minggu</div>`:''}${bmi?`<div><b>${r1(bmi)}</b>BMI (${bmiCat(bmi)})</div>`:''}</div><p>${prog}</p>`:''}</div>
+ ${W.length?`<div class='card'><h3>Riwayat timbangan</h3>${W.slice().reverse().slice(0,30).map(x=>`<div class='item'><div class='n'><b>${r1(x.kg)} kg</b><span class='mut'>${fmtDay(x.d)}</span></div><button class='btn alt sm' data-a='delW' data-v='${x.d}' aria-label='Hapus catatan ${r1(x.kg)} kg'>✕</button></div>`).join('')}</div>`:''}`}
+
+function histRk(){
+ const P=plan(),p=S.profile,w=wk||mon(day),all=rng(w,shift(w,6));
+ S.seen['rk:'+w]=1;save();
+ const T=all.map(totals),n=T.filter(t=>t.eat>0).length,sum=k=>T.reduce((a,t)=>a+t[k],0),avg=k=>n?sum(k)/n:0;
+ const W=S.weights.slice().sort((a,b)=>a.d<b.d?-1:1),inW=W.filter(x=>x.d>=w&&x.d<=shift(w,6)),prev=W.filter(x=>x.d<w).pop();
+ const endK=inW.length?inW[inW.length-1].kg:null,startK=prev?prev.kg:(inW.length>1?inW[0].kg:null),ch=endK!==null&&startK!==null?endK-startK:null,ex=all.reduce((a,d)=>a+peek(d).ex.length,0),G=p.goal;
+ let v;
+ if(!n)v='Belum ada makanan yang dicatat minggu ini.';
+ else if(G<0)v=avg('eat')<=P.goal*1.05?'Asupanmu sesuai rencana menurunkan berat badan.':'Asupanmu di atas target. Kurangi porsi atau tambah olahraga.';
+ else if(G>0)v=avg('eat')>=P.goal*.95?'Asupanmu sesuai rencana menaikkan berat badan.':'Asupanmu masih di bawah target. Tambah porsi atau camilan bergizi.';
+ else v=Math.abs(avg('eat')-P.goal)<=P.goal*.1?'Pola makanmu terjaga dekat target.':'Asupanmu menyimpang dari target menjaga berat badan.';
+ const tips=[];
+ if(n&&n<5)tips.push('Catat makanan minimal 5 hari dalam seminggu supaya rekap lebih akurat.');
+ if(n&&avg('sg')>50)tips.push('Rata-rata gula di atas 50 g per hari. Kurangi minuman manis dan jajanan.');
+ if(n&&avg('f')>P.fat*1.25)tips.push('Lemak melebihi target. Kurangi gorengan dan santan.');
+ if(n&&avg('p')<P.prot*.8)tips.push('Protein kurang dari target. Tambah telur, ikan, ayam, tempe, atau tahu.');
+ if(!ex)tips.push('Belum ada olahraga minggu ini. Mulai dari jalan cepat 20 menit.');
+ if(ch!==null){if(G<0&&ch>.3)tips.push('Berat naik minggu ini padahal tujuanmu turun. Cek porsi dan minuman manis.');if(G>0&&ch<-.3)tips.push('Berat turun minggu ini padahal tujuanmu naik. Tambah asupan kalori.');if(G===0&&Math.abs(ch)>1)tips.push('Berat berubah lebih dari 1 kg dalam seminggu. Periksa pola makanmu.')}
+ const mx=Math.max(P.goal,...T.map(t=>Math.max(t.eat,t.burn)))||1;
+ $('#hbody').innerHTML=`<div class='card'><div style='display:flex;align-items:center;justify-content:space-between;gap:8px'><button class='btn alt sm' data-a='wkPrev' aria-label='Minggu sebelumnya'>‹</button><h2 style='margin:0;font-size:1.15rem;text-align:center'>${wkLabel(w)}</h2><button class='btn alt sm' data-a='wkNext' aria-label='Minggu berikutnya' ${shift(w,7)>mon(TODAY)?'disabled':''}>›</button></div>
+ <div class='chart' style='height:120px'>${all.map((d,i)=>`<button data-a='pickDay' data-v='${d}' aria-label='${fmtDay(d)}: ${r0(T[i].eat)} kkal'><div class='cols'><i style='height:${T[i].eat/mx*100}%;background:var(--food)'></i><i style='height:${T[i].burn/mx*100}%;background:var(--ex)'></i></div>${new Date(d+'T12:00:00').toLocaleDateString('id-ID',{weekday:'short'})}</button>`).join('')}</div>
+ <div class='sg'><div><b>${n}/7</b>hari tercatat</div><div><b>${r0(avg('eat'))}</b>kkal masuk per hari</div><div><b>${P.goal}</b>target per hari</div><div><b>${r0(sum('burn'))}</b>kkal terbakar</div><div><b>${ex}</b>sesi olahraga</div><div><b>${r0(avg('p'))} g</b>protein per hari</div><div><b>${r0(avg('sg'))} g</b>gula per hari</div><div><b>${r0(avg('f'))} g</b>lemak per hari</div><div><b>${ch!==null?(ch>0?'+':'')+r1(ch)+' kg':'-'}</b>perubahan berat</div></div>
+ <p style='margin-bottom:0'><b>${v}</b></p>${tips.length?`<ul class='tips mut'>${tips.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<p class='mut'>Perkiraan gula dihitung dari jenis makanan, bukan label gizi.</p></div>`}
+
+/* ---------- Scan ---------- */
+let scanBlob=null,scanURL='',scanRes=null,scanBusy=false,scanErr='',scanHint='',scanAiConsent=false,cameraStream=null,cameraStarting=false,cameraAttempted=false,cameraError='',cameraRequest=0;
+function stopCamera(){cameraRequest++;cameraStarting=false;if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}}
+window.addEventListener('beforeunload',stopCamera);
+async function openCamera(){
+ if(cameraStarting||cameraStream)return;
+ cameraStarting=true;cameraError='';const request=++cameraRequest;
+ const status=$('#cameraStatus');if(status)status.textContent='Meminta izin kamera…';
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Kamera perlu HTTPS atau localhost. Pilih foto dari galeri sebagai alternatif.');
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  if(request!==cameraRequest||scene!=='scan'||!currentUser){stream.getTracks().forEach(t=>t.stop());return}
+  cameraStream=stream;
+ }catch(e){
+  if(request!==cameraRequest)return;
+  cameraError=e&&e.message&&e.message.indexOf('HTTPS')>=0?e.message:
+   e&&(['NotAllowedError','PermissionDeniedError','SecurityError'].indexOf(e.name)>=0)?'Izin kamera ditolak. Izinkan akses kamera di browser atau pilih foto dari galeri.':
+   e&&(['NotFoundError','DevicesNotFoundError'].indexOf(e.name)>=0)?'Kamera tidak ditemukan. Kamu tetap bisa memilih foto dari galeri.':
+   e&&(['NotReadableError','TrackStartError'].indexOf(e.name)>=0)?'Kamera sedang dipakai aplikasi lain. Tutup aplikasi tersebut atau pilih foto dari galeri.':
+   'Kamera tidak dapat dibuka. Pilih foto dari galeri sebagai gantinya.';
+ }
+ if(request!==cameraRequest)return;
+ cameraStarting=false;
+ if(scene==='scan'&&currentUser)scanScene();
+}
+function scanScene(){
+ const el=$('#s-scan');
+ const R=scanRes;
+ const results=R?(R.items.length?`<div class="card"><h3>Hasil scan: ${R.items.length} item</h3><p class="mut">Periksa perkiraan tiap item. Tekan + untuk mencatatnya hari ini, atau − merah jika itemnya tidak sesuai.</p>${R.note?`<p class="mut">${esc(R.note)}</p>`:''}<label>Waktu makan<select id="sm2">${MEALS.map(m=>`<option>${m}</option>`).join('')}</select></label>${R.items.map((x,i)=>`<article class="scan-result"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h4>${esc(x.name)}</h4><span class="tag">${x.type==='drink'?'Minuman':'Makanan'}</span><span class="mut"> · ${esc(x.portion)}</span></div><span class="scan-kcal">${r0(x.kcal)} kkal</span></div><p class="scan-desc">${esc(x.description||'Perkiraan berdasarkan item yang terlihat pada foto.')}</p><p class="mut" style="margin:0">Protein ${r1(x.p)} g · Karbo ${r1(x.c)} g · Lemak ${r1(x.f)} g</p><label style="margin:8px 0 0">Kalori (bisa disesuaikan)<input class="sk" data-i="${i}" type="number" min="0" value="${r0(x.kcal)}" inputmode="numeric" aria-label="Kalori ${esc(x.name)}"></label><div class="scan-actions"><button class="btn food sm" data-a="scanAddOne" data-v="${i}" aria-label="Tambahkan ${esc(x.name)} ke catatan harian" ${x.added?'disabled':''}>${x.added?'✓ Tercatat':'+ Tambah'}</button><button class="btn bad sm" data-a="scanDel" data-v="${i}" aria-label="Tolak ${esc(x.name)}">−</button></div></article>`).join('')}${R.note?`<p class="mut">Kalori dan isi makanan adalah perkiraan dari foto, bukan pengukuran pasti.</p>`:''}<button class="btn alt sm" data-a="scanClearRes">Hapus semua hasil</button></div>`:`<div class="card"><h3>Hasil scan</h3><p>${esc(R.note||'Tidak ada makanan atau minuman yang terdeteksi. Coba foto lebih dekat.')}</p></div>`):'';
+ el.innerHTML=`<div class="card"><h2>Scan makanan &amp; minuman</h2><p class="mut">Kamera akan terbuka saat halaman ini dibuka. Arahkan ke makanan atau minuman, lalu tekan Ambil foto. Hasil analisis hanyalah perkiraan dan perlu kamu periksa sebelum disimpan.</p>
+ <div class="camera-view">${scanURL?`<img src="${scanURL}" alt="Foto makanan atau minuman yang dipilih">`:cameraStream?'<video id="cameraVideo" autoplay playsinline muted aria-label="Pratinjau kamera"></video>':`<p class="mut">${cameraStarting?'Menghubungkan ke kamera…':cameraError?'Kamera tidak aktif.':'Kamera belum dibuka.'}</p>`}</div>
+ ${cameraError?`<p class="mut" id="cameraStatus">${esc(cameraError)}</p>`:`<p class="mut" id="cameraStatus">${cameraStarting?'Meminta izin kamera…':cameraStream?'Kamera aktif. Foto hanya diambil setelah kamu menekan tombol.':'Memulai kamera…'}</p>`}
+ <div class="grid2">${cameraStream&&!scanURL?`<button class="btn food" data-a="capturePhoto">📸 Ambil foto</button>`:scanURL?`<button class="btn food" data-a="scanClear">↻ Ambil ulang</button>`:`<button class="btn alt" data-a="cameraRetry" ${cameraStarting?'disabled':''}>📷 Buka kamera</button>`}<label class="btn alt up">🖼️ Pilih foto<input class="sf vh" type="file" accept="image/*" capture="environment"></label></div>
+ <label style="margin-top:12px">Keterangan (opsional)<input id="sh" maxlength="200" placeholder="mis. nasi goreng, porsi besar atau es teh" value="${esc(scanHint)}"></label>
+ ${scanBlob?`<label class="consent"><input id="scanAiConsent" type="checkbox" ${scanAiConsent?'checked':''}>Saya setuju foto ini dikirim ke OpenAI untuk analisis. Kalori yang dihasilkan adalah perkiraan.</label>`:''}
+ <button class="btn" data-a="scanRun" ${scanBusy?'disabled':''}>${scanBusy?'Menganalisis…':scanBlob?'Enter · Analisis foto':'Enter · Hitung kalori'}</button>
+ <button class="btn alt" style="margin-top:8px" data-a="go" data-v="makan">Buka katalog makanan &amp; minuman</button>
+ ${scanErr?`<p style="color:var(--bad)">${esc(scanErr)}</p>`:''}</div>${results}`;
+ if(cameraStream&&!scanURL){const video=$('#cameraVideo');if(video){video.srcObject=cameraStream;video.play().catch(()=>{stopCamera();cameraAttempted=true;cameraError='Pratinjau kamera tidak dapat diputar. Coba pilih foto dari galeri.';scanScene()})}}
+ if(!cameraAttempted&&!scanURL){cameraAttempted=true;openCamera()}
+}
+async function capturePhoto(){
+ const video=$('#cameraVideo');if(!video||!cameraStream||video.readyState<2)return toast('Kamera belum siap. Tunggu sebentar lalu coba lagi.');
+ const k=Math.min(1,1024/Math.max(video.videoWidth,video.videoHeight));
+ const cv=document.createElement('canvas');cv.width=Math.round(video.videoWidth*k);cv.height=Math.round(video.videoHeight*k);
+ if(!cv.width||!cv.height)return toast('Ukuran foto kamera tidak valid. Coba lagi.');
+ const ctx=cv.getContext('2d');if(!ctx)return toast('Tidak dapat mengambil gambar dari kamera.');
+ ctx.drawImage(video,0,0,cv.width,cv.height);scanURL=cv.toDataURL('image/jpeg',.85);
+ scanBlob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));scanRes=null;scanErr='';
+ if(!scanBlob){scanURL='';return toast('Gagal mengambil foto. Coba lagi.')}
+ stopCamera();cameraAttempted=true;scanAiConsent=false;
+ scanScene()
+}
+async function scanLoad(f){const bm=await createImageBitmap(f),k=Math.min(1,1024/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);scanURL=cv.toDataURL('image/jpeg',.85);scanBlob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));if(!scanBlob)throw new Error('Foto tidak dapat diproses');stopCamera();cameraAttempted=true;scanAiConsent=false;scanRes=null;scanErr='';scanScene()}
+async function scanRun(){
+ const hint=(($('#sh')||{}).value||scanHint).trim();scanHint=hint;
+ if(!scanBlob&&!hint)return toast('Ambil foto makanan atau minuman terlebih dahulu');
+ if(scanBusy)return;
+ if(scanBlob&&!scanAiConsent)return toast('Setujui pengiriman foto ke OpenAI sebelum menganalisis.');
+ scanBusy=true;scanErr='';scanRes=null;scanScene();
+ try{
+  const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:scanURL||null,hint,consent:scanAiConsent})});
+  const responseText=await response.text();
+  let d;
+  try{d=JSON.parse(responseText)}catch{
+   if(response.status===404||/^\s*<(?:!doctype html|html\b)/i.test(responseText))throw new Error('Fitur Scan belum terpasang di situs ini. Deploy ulang seluruh folder proyek, termasuk folder api, ke Vercel.');
+   throw new Error(`Server Scan mengirim balasan yang tidak bisa dibaca (HTTP ${response.status}). Periksa log deployment Vercel.`);
+  }
+  if(response.status===404)throw new Error('Endpoint Scan tidak ditemukan. Deploy ulang seluruh folder proyek, termasuk folder api, ke Vercel.');
+  if(!response.ok)throw new Error(d.error||'Analisis foto gagal. Coba lagi.');
+  if(!d||!Array.isArray(d.items))throw new Error('Server Scan belum mengirim hasil makanan. Periksa deployment API di Vercel.');
+  scanRes={note:String(d.note||'').slice(0,200),items:(Array.isArray(d.items)?d.items:[]).slice(0,12).map(x=>({name:String(x.name||'Makanan').slice(0,60),description:String(x.description||'Perkiraan berdasarkan item yang terlihat pada foto.').slice(0,240),type:x.type==='drink'?'drink':'food',portion:String(x.portion||'1 porsi').slice(0,50),kcal:Math.max(0,+x.kcal||0),p:Math.max(0,+x.p||0),c:Math.max(0,+x.c||0),f:Math.max(0,+x.f||0),added:false}))}
+ }catch(e){scanErr=e&&e.message&&e.message!=='Failed to fetch'?e.message:'Layanan scan tidak bisa dihubungi. Buka aplikasi melalui link Vercel atau server lokal, lalu coba lagi.'}
+ scanBusy=false;scanScene()}
+
+/* ---------- Sheet ---------- */
+function sheet(h){$('#sheetbox').innerHTML=h;$('#sheet').hidden=false}
+const closeSheet=()=>$('#sheet').hidden=true;
+function openFood(i){const f=allFoods()[i];cur=f;const hr=new Date().getHours(),dm=hr<10?0:hr<15?1:hr<20?2:3;
+  sheet(`<h2>${esc(f[0])}</h2><p class="mut">1 porsi = ${esc(f[2])} · ${f[3]} kkal · P ${f[4]} K ${f[5]} L ${f[6]}</p>
+  <div class="grid2"><label>Jumlah porsi<input id="fq" type="number" min="0.25" step="0.25" value="1" inputmode="decimal"></label><label>Waktu makan<select id="fm">${MEALS.map((m,j)=>`<option ${j===dm?'selected':''}>${m}</option>`).join('')}</select></label></div>
+  <p>Total: <b id="fk" style="font-size:1.3rem">${f[3]}</b> kkal</p><div class="grid2"><button class="btn alt" data-a="closeSheet">Batal</button><button class="btn food" data-a="addFood">Tambahkan</button></div>`)}
+function openCustom(){sheet(`<h2>${foodTab==='drink'?'Minuman':'Makanan'} buatan sendiri</h2><label>Jenis<select id="ctype"><option value="food" ${foodTab==='food'?'selected':''}>Makanan</option><option value="drink" ${foodTab==='drink'?'selected':''}>Minuman</option></select></label><label>Nama<input id="cn" maxlength="60"></label><label>Takaran (mis. 1 gelas atau 1 porsi)<input id="cu" maxlength="40" value="${foodTab==='drink'?'1 gelas':'1 porsi'}"></label>
+  <div class="grid2"><label>Kalori<input id="ck" type="number" min="0" inputmode="decimal"></label><label>Protein (g)<input id="cp" type="number" min="0" value="0"></label><label>Karbo (g)<input id="cc" type="number" min="0" value="0"></label><label>Lemak (g)<input id="cf" type="number" min="0" value="0"></label></div>
+  <div class="grid2"><button class="btn alt" data-a="closeSheet">Batal</button><button class="btn" data-a="saveCustom">Simpan</button></div>`)}
+
+/* ---------- Actions ---------- */
+const A={
+  go:v=>go(v),prev:()=>{day=shift(day,-1);render()},next:()=>{if(day<TODAY){day=shift(day,1);render()}},
+  theme:()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dark?'light':'dark'},
+  cat:v=>{cat=v;foodScene()},foodTab:v=>{foodTab=v;cat='Semua';q='';foodScene()},tab:v=>{exTab=v;exScene()},dur:v=>{$('#cm').value=v;est()},closeSheet,openFood,openCustom,
+  addFood:()=>{const f=cur,n=+$('#fq').value;if(!(n>0))return toast('Isi jumlah porsi');L(day).food.push({id:uid(),meal:$('#fm').value,name:f[0],unit:f[2],qty:n,kcal:f[3]*n,p:f[4]*n,c:f[5]*n,f:f[6]*n,sg:sugarOf(f[1],f[5]*n,f[0])});save();closeSheet();toast(`${f[0]} ditambahkan`);render()},
+  saveCustom:()=>{const n=$('#cn').value.trim(),k=+$('#ck').value,type=$('#ctype').value;if(!n||!(k>=0)||$('#ck').value==='')return toast('Isi nama dan kalori');S.custom.push({n,type,u:$('#cu').value.trim()||(type==='drink'?'1 gelas':'1 porsi'),k,p:+$('#cp').value||0,c:+$('#cc').value||0,f:+$('#cf').value||0});save();closeSheet();cat=type==='drink'?'Minuman buatan sendiri':'Buatan sendiri';q='';toast(type==='drink'?'Minuman disimpan':'Makanan disimpan');foodScene()},
+  delFood:v=>{L(day).food=L(day).food.filter(x=>x.id!==v);save();render()},delEx:v=>{L(day).ex=L(day).ex.filter(x=>x.id!==v);save();render()},
+  addCardio:()=>{const c=CARDIO[$('#ca').value],m=+$('#cm').value;if(!(m>0))return toast('Isi durasi');L(day).ex.push({id:uid(),type:'cardio',name:c[0],kcal:c[1]*S.profile.w*m/60,detail:`${m} menit · MET ${c[1]}`});save();toast(`${c[0]} tersimpan`);exScene()},
+  addStr:()=>{const e=STR[$('#sa').value],s=+$('#ss').value,r=+$('#sr').value,k=+$('#sw').value||0,sec=e[2]==='detik';if(!(s>0&&r>0))return toast('Isi set dan repetisi');const min=s*((sec?r:r*3)+45)/60;
+    L(day).ex.push({id:uid(),type:'str',name:e[0],kcal:e[1]*S.profile.w*min/60,detail:sec?`${s} set × ${r} detik`:`${s} set × ${r} rep${k?' @ '+k+' kg':''} · volume ${r0(s*r*k)} kg`});save();toast(`${e[0]} tersimpan`);exScene()},
+  pickDay:v=>{day=v;go('beranda')},
+  saveProfile:()=>{if(save())toast('Profil tersimpan')},
+  reset:b=>{if(b.dataset.sure){S=defaultState(currentUser.gender);save();toast('Data dihapus');go('beranda')}else{b.dataset.sure=1;b.textContent='Klik lagi untuk menghapus semua';b.className='btn bad'}}
+};
+Object.assign(A,{logout:()=>{stopCamera();cameraAttempted=false;save();currentUser=null;authData.activeEmail='';saveAuthStore();authMode='login';authNotice='';renderAuth()}});
+Object.assign(A,{scanClear:()=>{scanBlob=null;scanURL='';scanRes=null;scanErr='';scanHint='';scanAiConsent=false;cameraAttempted=false;scanScene();toast('Foto dan hasil dihapus')},cameraRetry:()=>{cameraAttempted=true;openCamera()},capturePhoto,
+  scanClearRes:()=>{scanRes=null;scanErr='';scanScene();toast('Hasil dihapus')},scanDel:v=>{if(!scanRes||!scanRes.items[+v])return;scanRes.items.splice(+v,1);if(!scanRes.items.length)scanRes.note='Semua item ditolak. Ambil foto lagi untuk memindai ulang.';scanScene()},
+  delCustom:v=>{const c=S.custom[+v];if(!c)return;S.custom.splice(+v,1);save();toast(`${c.n} dihapus`);foodScene()},scanRun,
+  scanAddOne:v=>{const x=scanRes&&scanRes.items[+v];if(!x||x.added)return;const meal=$('#sm2').value;L(day).food.push({id:uid(),meal,name:x.name,unit:x.portion,qty:1,kcal:x.kcal,p:x.p,c:x.c,f:x.f,sg:sugarOf('',x.c,x.name)});save();x.added=true;scanScene();toast(`${x.name} ditambahkan ke catatan harian`)},
+});
+Object.assign(A,{exportBackup:exportAccountBackup,hTab:v=>{hTab=v;hist()},per:v=>{per=v;hist()},wkPrev:()=>{wk=shift(wk||mon(day),-7);hist()},wkNext:()=>{const n=shift(wk||mon(day),7);if(n<=mon(TODAY)){wk=n;hist()}},
+  addW:()=>{const d=$('#wdate').value||day,k=+$('#wkg').value;if(!(k>=20&&k<=400))return toast('Isi berat antara 20 dan 400 kg');ens();const i=S.weights.findIndex(x=>x.d===d);if(i>=0)S.weights[i].kg=k;else S.weights.push({d,kg:k});S.weights.sort((a,b)=>a.d<b.d?-1:1);S.profile.w=S.weights[S.weights.length-1].kg;save();toast('Berat tersimpan');hist();alerts()},
+  delW:v=>{ens();S.weights=S.weights.filter(x=>x.d!==v);if(S.weights.length)S.profile.w=S.weights[S.weights.length-1].kg;save();hist()},
+  dis:v=>{ens();S.dis[v]=1;save();alerts()},disAll:()=>{ens();curAl.forEach(a=>S.dis[a.k]=1);save();alerts()},
+  openRk:v=>{hTab='rk';wk=v;go('riwayat')},openWt:()=>{hTab='wt';go('riwayat')}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.id==='scanAiConsent'){scanAiConsent=t.checked;return}if(t.id==='backupFile'&&t.files[0]){try{await importAccountBackup(t.files[0])}catch(err){const error=$('#authError');if(error)error.textContent=err.message;else toast(err.message)}finally{t.value=''}return}if(t.classList&&t.classList.contains('sf')&&t.files[0]){try{await scanLoad(t.files[0])}catch(err){toast('Foto tidak bisa dibaca. Coba format JPG atau PNG')}}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='sh')scanHint=t.value;else if(t.classList&&t.classList.contains('sk')&&scanRes){const x=scanRes.items[t.dataset.i];if(!x)return;const nk=Math.max(0,+t.value||0);if(nk>0&&x.kcal>0){const k=nk/x.kcal;x.p*=k;x.c*=k;x.f*=k}x.kcal=nk;const shown=t.closest('.scan-result');if(shown){const kcal=shown.querySelector('.scan-kcal');if(kcal)kcal.textContent=r0(nk)+' kkal';const macros=shown.querySelector('.mut');if(macros)macros.textContent=`Protein ${r1(x.p)} g · Karbo ${r1(x.c)} g · Lemak ${r1(x.f)} g`}}});
+document.addEventListener('click',e=>{const mode=e.target.closest('[data-auth-mode]');if(mode){authMode=mode.dataset.authMode;authNotice=$('#authEmail')?$('#authEmail').value.trim():'';renderAuth();return}const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset.v,b);if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('submit',submitAuth);
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='q'){q=t.value;flist()}
+  else if(t.id==='fq'&&cur){$('#fk').textContent=r0(cur[3]*(+t.value||0))}
+  else if(['cm','ca','sa','ss','sr','sw'].includes(t.id))est();
+  else if(t.dataset.p){const k=t.dataset.p,p=S.profile;if(k==='name'){p.name=t.value;save();return}p[k]=+t.value||0;p.set=true;save();pres()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+addEventListener('hashchange',()=>{const s=location.hash.slice(1);if(currentUser&&s&&s!==scene)go(s)});
+startApp();
+</script>
+</body>
+</html>
