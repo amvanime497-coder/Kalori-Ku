@@ -128,18 +128,32 @@ async function analyze(body) {
   const parts = [{ text: prompt }];
   if (imagePart) parts.push(imagePart);
 
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
-    method: 'POST',
-    headers: {
-      'x-goog-api-key': apiKey,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts }],
-      generationConfig: { responseMimeType: 'application/json' }
-    }),
-    signal: AbortSignal.timeout(60000)
-  });
+  let response;
+  try {
+    response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
+      method: 'POST',
+      headers: {
+        'x-goog-api-key': apiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          thinkingConfig: { thinkingLevel: 'low' }
+        }
+      }),
+      signal: AbortSignal.timeout(45000)
+    });
+  } catch (error) {
+    const timedOut = error && (error.name === 'TimeoutError' || error.name === 'AbortError');
+    throw Object.assign(
+      new Error(timedOut
+        ? 'Gemini tidak memberi hasil dalam 45 detik. Coba foto lagi atau periksa log Vercel.'
+        : 'Tidak dapat terhubung ke Google Gemini. Periksa koneksi dan log Vercel.'),
+      { status: 504 }
+    );
+  }
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     const apiError = data && data.error;
