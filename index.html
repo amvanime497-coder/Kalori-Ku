@@ -589,7 +589,7 @@ function scanScene(){
  ${cameraError?`<p class="mut" id="cameraStatus">${esc(cameraError)}</p>`:`<p class="mut" id="cameraStatus">${cameraStarting?'Meminta izin kamera…':cameraStream?'Kamera aktif. Foto hanya diambil setelah kamu menekan tombol.':'Memulai kamera…'}</p>`}
  <div class="grid2">${cameraStream&&!scanURL?`<button class="btn food" data-a="capturePhoto">📸 Ambil foto</button>`:scanURL?`<button class="btn food" data-a="scanClear">↻ Ambil ulang</button>`:`<button class="btn alt" data-a="cameraRetry" ${cameraStarting?'disabled':''}>📷 Buka kamera</button>`}<label class="btn alt up">🖼️ Pilih foto<input class="sf vh" type="file" accept="image/*" capture="environment"></label></div>
  <label style="margin-top:12px">Keterangan (opsional)<input id="sh" maxlength="200" placeholder="mis. nasi goreng, porsi besar atau es teh" value="${esc(scanHint)}"></label>
- ${scanBlob?`<label class="consent"><input id="scanAiConsent" type="checkbox" ${scanAiConsent?'checked':''}>Saya setuju foto ini dikirim ke OpenAI untuk analisis. Kalori yang dihasilkan adalah perkiraan.</label>`:''}
+ ${scanBlob?`<label class="consent"><input id="scanAiConsent" type="checkbox" ${scanAiConsent?'checked':''}>Saya setuju foto ini dikirim ke Google Gemini untuk analisis. Pada kuota gratis, Google dapat menggunakan konten untuk meningkatkan layanan. Kalori hanya perkiraan.</label>`:''}
  <button class="btn" data-a="scanRun" ${scanBusy?'disabled':''}>${scanBusy?'Menganalisis…':scanBlob?'Enter · Analisis foto':'Enter · Hitung kalori'}</button>
  <button class="btn alt" style="margin-top:8px" data-a="go" data-v="makan">Buka katalog makanan &amp; minuman</button>
  ${scanErr?`<p style="color:var(--bad)">${esc(scanErr)}</p>`:''}</div>${results}`;
@@ -613,7 +613,7 @@ async function scanRun(){
  const hint=(($('#sh')||{}).value||scanHint).trim();scanHint=hint;
  if(!scanBlob&&!hint)return toast('Ambil foto makanan atau minuman terlebih dahulu');
  if(scanBusy)return;
- if(scanBlob&&!scanAiConsent)return toast('Setujui pengiriman foto ke OpenAI sebelum menganalisis.');
+ if(scanBlob&&!scanAiConsent)return toast('Setujui pengiriman foto ke Google Gemini sebelum menganalisis.');
  scanBusy=true;scanErr='';scanRes=null;scanScene();
  try{
   const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:scanURL||null,hint,consent:scanAiConsent})});
