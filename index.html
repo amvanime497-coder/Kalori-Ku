@@ -615,8 +615,9 @@ async function scanRun(){
  if(scanBusy)return;
  if(scanBlob&&!scanAiConsent)return toast('Setujui pengiriman foto ke Google Gemini sebelum menganalisis.');
  scanBusy=true;scanErr='';scanRes=null;scanScene();
+ const controller=new AbortController(),timeoutId=setTimeout(()=>controller.abort(),50000);
  try{
-  const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:scanURL||null,hint,consent:scanAiConsent})});
+  const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:scanURL||null,hint,consent:scanAiConsent}),signal:controller.signal});
   const responseText=await response.text();
   let d;
   try{d=JSON.parse(responseText)}catch{
@@ -627,8 +628,8 @@ async function scanRun(){
   if(!response.ok)throw new Error(d.error||'Analisis foto gagal. Coba lagi.');
   if(!d||!Array.isArray(d.items))throw new Error('Server Scan belum mengirim hasil makanan. Periksa deployment API di Vercel.');
   scanRes={note:String(d.note||'').slice(0,200),items:(Array.isArray(d.items)?d.items:[]).slice(0,12).map(x=>({name:String(x.name||'Makanan').slice(0,60),description:String(x.description||'Perkiraan berdasarkan item yang terlihat pada foto.').slice(0,240),type:x.type==='drink'?'drink':'food',portion:String(x.portion||'1 porsi').slice(0,50),kcal:Math.max(0,+x.kcal||0),p:Math.max(0,+x.p||0),c:Math.max(0,+x.c||0),f:Math.max(0,+x.f||0),added:false}))}
- }catch(e){scanErr=e&&e.message&&e.message!=='Failed to fetch'?e.message:'Layanan scan tidak bisa dihubungi. Buka aplikasi melalui link Vercel atau server lokal, lalu coba lagi.'}
- scanBusy=false;scanScene()}
+ }catch(e){scanErr=e&&e.name==='AbortError'?'Scan melewati batas waktu 50 detik. Periksa deployment dan log Functions di Vercel, lalu coba lagi.':e&&e.message&&e.message!=='Failed to fetch'?e.message:'Layanan scan tidak bisa dihubungi. Buka aplikasi melalui link Vercel atau server lokal, lalu coba lagi.'}
+ finally{clearTimeout(timeoutId);scanBusy=false;scanScene()}}
 
 /* ---------- Sheet ---------- */
 function sheet(h){$('#sheetbox').innerHTML=h;$('#sheet').hidden=false}
