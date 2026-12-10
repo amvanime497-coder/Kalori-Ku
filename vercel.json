@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/KaloriKu%20%E2%80%93%20Pelacak%20Kalori%20%26%20Olahraga.html"
+      "destination": "/index.html"
     }
   ],
   "functions": {
