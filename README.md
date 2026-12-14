@@ -22,3 +22,7 @@ Salin `.env.example` menjadi `.env`, isi `OPENAI_API_KEY`, jalankan `node server
 Penyimpanan browser untuk `file://`, localhost, dan domain Vercel terpisah. Sebelum pindah, buka halaman HTML lama, masuk ke akun, lalu pilih **Profil → Data → Ekspor akun & data**. Buka halaman login di situs Vercel dan impor file cadangan tersebut.
 
 Cadangan berisi profil, catatan, serta hash password akun. Simpan file dengan aman dan jangan bagikan.
+
+## PWA (PWABuilder)
+
+Aplikasi sudah punya `manifest.webmanifest`, `sw.js` (cache offline untuk halaman & ikon; `/api/*` tidak pernah di-cache), dan ikon (satu folder dengan `index.html`). Setelah deploy ke Vercel (HTTPS), masukkan URL produksi ke https://www.pwabuilder.com. Logo sumber ada di `logo.svg`; versi maskable untuk Android ada di `logo-maskable.svg`. Jika `index.html` atau ikon berubah, naikkan `CACHE` di `sw.js` (mis. `kaloriku-v2`).

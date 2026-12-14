@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KaloriKu – Pelacak Kalori & Olahraga</title>
 <meta name="claude:search" content="Aplikasi pelacak kalori harian berbahasa Indonesia. Scan foto makanan untuk menebak kalori, rekap mingguan, grafik berat badan, peringatan gula dan lemak berlebih, catat 600 makanan dan minuman dari nasi padang, jus, kopi, teh, sampai makanan unik, simpan atau hapus hasil scan, olahraga kardio dan angkat beban (set, repetisi, beban), lihat sisa kalori, makro, dan riwayat 7 hari. Mirip MyFitnessPal atau aplikasi diet. Tampilan biru dengan aksen kuning dan hijau, mendukung mode gelap.">
+<meta name="theme-color" content="#2748D8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1626" media="(prefers-color-scheme: dark)">
+<meta name="application-name" content="KaloriKu">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KaloriKu">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#EEF2F7;--card:#fff;--ink:#14213D;--mut:#5B6B85;--line:#D9E1EC;--pri:#2748D8;--onpri:#fff;--food:#E8962A;--ex:#139A74;--bad:#D33F49;--soft:#E6ECF8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -20,7 +31,8 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:16px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.logo{font:800 1.5rem "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.logo{font:800 1.5rem "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:8px}
+.logo img{width:1.45em;height:1.45em;border-radius:22%;flex:none}
 .logo b{color:var(--food)}
 .datebar{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
 .datebar button,.ib{border:0;background:none;border-radius:999px;min-width:38px;height:38px;font-size:1.1rem}
@@ -143,7 +155,7 @@ body.auth-view{padding-bottom:0}
 <nav id="nav" aria-label="Menu utama" hidden></nav>
 <div class="wrap" id="appShell" hidden>
   <header class="top">
-    <div class="logo">Kalori<b>Ku</b></div>
+    <div class="logo"><img src="/icon-192.png" alt="" width="36" height="36"><span>Kalori<b>Ku</b></span></div>
     <div style="display:flex;gap:6px;align-items:center">
       <div class="datebar"><button data-a="prev" aria-label="Hari sebelumnya">‹</button><span id="dlabel"></span><button data-a="next" aria-label="Hari berikutnya">›</button></div>
       <button class="ib" data-a="theme" aria-label="Ganti tema">◐</button>
@@ -294,7 +306,7 @@ function renderAuth(message){
   const passwordFields=authMode==='reset'?`<label>Password baru<input id="authPassword" type="password" minlength="8" autocomplete="new-password" required></label><label>Ulangi password baru<input id="authConfirm" type="password" minlength="8" autocomplete="new-password" required></label>`:
     `<label>Password<input id="authPassword" type="password" minlength="${authMode==='register'?8:1}" autocomplete="${authMode==='register'?'new-password':'current-password'}" required></label>${authMode==='register'?`<label>Ulangi password<input id="authConfirm" type="password" minlength="8" autocomplete="new-password" required></label>`:''}`;
   const note=authMode==='reset'?'Password baru disimpan di browser ini. Email tidak dikirim.':'Data tersimpan di browser ini.';
-  $('#auth').innerHTML=`<div class="auth-space" aria-hidden="true"><div class="auth-orbit one"><i></i></div><div class="auth-orbit two"><i></i></div><div class="auth-orbit three"><i></i></div></div><section class="auth-card"><div class="logo">Kalori<b>Ku</b></div><h2>${title}</h2><p class="mut">${authMode==='reset'?'Masukkan email akun dan pilih password baru.':'Masuk untuk mulai mencatat kalori dan aktivitas harianmu.'}</p>
+  $('#auth').innerHTML=`<div class="auth-space" aria-hidden="true"><div class="auth-orbit one"><i></i></div><div class="auth-orbit two"><i></i></div><div class="auth-orbit three"><i></i></div></div><section class="auth-card"><div class="logo"><img src="/icon-192.png" alt="" width="36" height="36"><span>Kalori<b>Ku</b></span></div><h2>${title}</h2><p class="mut">${authMode==='reset'?'Masukkan email akun dan pilih password baru.':'Masuk untuk mulai mencatat kalori dan aktivitas harianmu.'}</p>
     <form id="authForm" novalidate><label>Email<input id="authEmail" type="email" autocomplete="email" value="${esc(authNotice)}" required></label>${fields}${passwordFields}<p class="auth-error" id="authError" aria-live="polite">${esc(message||'')}</p><button class="btn" type="submit">${authMode==='register'?'Daftar':authMode==='reset'?'Simpan password baru':'Masuk'}</button></form>
     ${authMode==='login'?`<button class="btn alt" type="button" data-auth-mode="reset">Lupa password?</button><div class="auth-links"><span class="mut">Belum punya akun? <button type="button" class="chip" data-auth-mode="register">Daftar</button></span><label class="chip auth-import" title="Pilih file cadangan KaloriKu">Impor data<input id="backupFile" class="vh" type="file" accept=".json,application/json" aria-label="Pilih file cadangan akun KaloriKu"></label></div>`:
       `<p class="mut" style="text-align:center"><button type="button" class="chip" data-auth-mode="login">Kembali ke login</button>${authMode==='register'?` <button type="button" class="chip" data-auth-mode="reset">Lupa password?</button>`:''}</p>`}<p class="auth-note">${note}</p></section><footer class="auth-credit">Developed by <b>Ahmad Padilah</b></footer>`;
@@ -679,6 +691,7 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.dataset.p){const k=t.dataset.p,p=S.profile;if(k==='name'){p.name=t.value;save();return}p[k]=+t.value||0;p.set=true;save();pres()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 addEventListener('hashchange',()=>{const s=location.hash.slice(1);if(currentUser&&s&&s!==scene)go(s)});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 startApp();
 </script>
 </body>

@@ -1,0 +1,6 @@
+sendTelemetry.sh
+sendTelemetry.ps1
+telemetrySender.path
+guardModernizeDelegation.mjs
+.env
+node_modules
