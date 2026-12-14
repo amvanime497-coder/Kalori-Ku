@@ -6,6 +6,20 @@ const http = require('node:http');
 
 const ROOT = __dirname;
 const HTML_FILE = path.join(ROOT, 'index.html');
+const STATIC_TYPES = {
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml'
+};
+// Hanya manifest, sw.js, dan gambar .png/.svg di folder ini yang disajikan; server.js, .env, dll. tidak pernah terekspos.
+const STATIC_FILES = new Set(['/manifest.webmanifest', '/sw.js']);
+function staticFile(pathname) {
+  if (!STATIC_FILES.has(pathname) && !/^\/[A-Za-z0-9._-]+\.(png|svg)$/.test(pathname)) return null;
+  const file = path.join(ROOT, pathname);
+  if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file)) return null;
+  return file;
+}
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_CHARS = 4 * 1024 * 1024;
 
@@ -215,6 +229,17 @@ function createServer() {
         'Referrer-Policy': 'no-referrer'
       });
       return fs.createReadStream(HTML_FILE).pipe(res);
+    }
+    if (req.method === 'GET') {
+      const file = staticFile(url.pathname);
+      if (file) {
+        res.writeHead(200, {
+          'Content-Type': STATIC_TYPES[path.extname(file)] || 'application/octet-stream',
+          'Cache-Control': url.pathname === '/sw.js' ? 'no-cache' : 'public, max-age=3600',
+          'X-Content-Type-Options': 'nosniff'
+        });
+        return fs.createReadStream(file).pipe(res);
+      }
     }
     return sendJson(res, 404, { error: 'Halaman tidak ditemukan.' });
   });
