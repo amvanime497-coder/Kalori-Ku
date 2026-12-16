@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.vercel.kalori_ku_seven.twa",
+    "sha256_cert_fingerprints": ["AA:0F:17:FE:CD:A6:C0:2B:62:55:C9:66:F0:1D:91:8F:20:98:A2:E0:50:2F:2E:99:3F:66:BF:60:E7:C9:E5:DD"]
+  }
+}]
